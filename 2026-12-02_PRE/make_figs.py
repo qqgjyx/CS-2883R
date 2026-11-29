@@ -2,11 +2,13 @@
 
 Writes, into figs/:
   intro_seen.png              the only pixels a fit sees: 4,096 on a jittered grid (1.6%), enlarged to 3 x 3
-  hook_fit.png, hook_gt.png   the paper's zoom box (Fig. 4) from its stratified fit and from the image, enlarged 6x
+  hook_fit.png, hook_gt.png   the paper's zoom box (Fig. 4) from its stratified fit and from the image, enlarged 6x (nearest)
   knob_grid.png, knob_q.png   4,096 queries on a jittered grid, and from q_delta (Eq. 6 of the paper); the slide draws v
   knob_y.png, knob_T.png      the raw crop, and its rank transform from the 1,024 pilot labels (N/4)
   knob_T_curve.dat            T per color channel on [0, 1], for the curve drawn on the slide
   toy.pdf                     the channel Y = (S + mu) xi for each choice of q and T, and c_1^2 against mu
+  mechanism_a.png, _b.png     the two panels of the paper's Fig. 3 (mechanism.pdf), 400 dpi, without panel titles; a raster
+                              keeps no clipped text, unlike a trimmed PDF
 
 The query family and the rank transform follow the paper's definitions (Eq. 6; the rank-transform
 ablation, "the piecewise-linear empirical distribution function of the pilot labels"). They
@@ -15,6 +17,7 @@ illustrate the knobs; they are not the controller's selection for this image.
 Run from this folder: python make_figs.py   (numpy, scipy, pillow, matplotlib)
 """
 
+import subprocess
 from pathlib import Path
 
 import matplotlib
@@ -103,10 +106,10 @@ def save_toy(name: str) -> None:
     for f in ("FiraSans-Light.otf", "FiraSans-Regular.otf"):
         font_manager.fontManager.addfont(f"/usr/local/texlive/2026/texmf-dist/fonts/opentype/public/fira/{f}")
     plt.rcParams.update({"font.family": "Fira Sans", "font.weight": 300, "mathtext.fontset": "cm",
-                         "font.size": 8.5, "axes.linewidth": 0.6, "axes.edgecolor": "#9A9A96"})
+                         "font.size": 10, "axes.linewidth": 0.6, "axes.edgecolor": "#9A9A96"})
     mu, grid = float(np.sqrt(2)), np.linspace(-2.7, 2.7, 200)
     fig = plt.figure(figsize=(5.4, 1.9))
-    gs = fig.add_gridspec(2, 2, left=0.125, right=0.6, top=0.87, bottom=0.13, wspace=0.1, hspace=0.22)
+    gs = fig.add_gridspec(2, 2, left=0.14, right=0.6, top=0.86, bottom=0.14, wspace=0.1, hspace=0.25)
     cells = [(0, 0, 0.0, False, "#8B8B87"), (0, 1, 0.0, True, ORANGE), (1, 0, mu, False, BLUE), (1, 1, mu, True, GREEN)]
     for r, c, m, squared, color in cells:
         s, xi = rng.standard_normal(2500), rng.standard_normal(2500)
@@ -121,23 +124,23 @@ def save_toy(name: str) -> None:
             ax.spines[side].set_visible(False)
         win = squared and m > 0
         ax.text(0.04, 0.95, r"$c_1^2 = 1/6$" if win else r"$c_1^2 = 0$", transform=ax.transAxes, va="top",
-                fontsize=8.5, color=GREEN if win else INK)
+                fontsize=10, color=GREEN if win else INK)
         if r == 0:
-            ax.set_title(r"$T(Y) = Y^2$" if squared else r"raw target $Y$", fontsize=8.5, pad=3)
+            ax.set_title(r"$T(Y) = Y^2$" if squared else r"raw target $Y$", fontsize=10, pad=3)
         if c == 0:
-            ax.set_ylabel(r"shifted $q$" if m > 0 else r"base $p_0$", fontsize=8.5, rotation=0, ha="right", va="center")
+            ax.set_ylabel(r"shifted $q$" if m > 0 else r"base $p_0$", fontsize=10, rotation=0, ha="right", va="center")
         if r == 1:
-            ax.set_xlabel(r"hidden $S$", fontsize=7.5, color="#8B8B87", labelpad=2)
-    ax = fig.add_axes([0.715, 0.23, 0.255, 0.64])
+            ax.set_xlabel(r"hidden $S$", fontsize=9, color="#8B8B87", labelpad=2)
+    ax = fig.add_axes([0.745, 0.25, 0.225, 0.62])
     m = np.linspace(0, 4, 300)
     ax.plot(m, 4 * m**2 / (2 * m**4 + 16 * m**2 + 8), c=GREEN, lw=2.0)
     ax.plot([mu, mu], [0, 1 / 6], c="#9A9A96", lw=0.8, ls=(0, (3, 2)))
     ax.plot([mu], [1 / 6], "o", c=INK, ms=3.5)
-    ax.annotate(r"peak $1/6$", xy=(mu, 1 / 6), xytext=(mu + 0.25, 0.174), fontsize=8, va="bottom")
+    ax.annotate("peak", xy=(mu, 1 / 6), xytext=(mu, 0.175), fontsize=9, ha="center", va="bottom")
     ax.set_xlim(0, 4), ax.set_ylim(0, 0.2), ax.set_xticks([0, mu, 4], ["0", r"$\sqrt{2}$", "4"])
-    ax.set_yticks([0, 0.1], ["0", "0.1"])
-    ax.tick_params(labelsize=7.5, length=2.5, width=0.6)
-    ax.set_xlabel(r"shift $\mu$ of $q$", fontsize=8), ax.set_ylabel(r"linear signal $c_1^2$", fontsize=8, labelpad=2)
+    ax.set_yticks([0, 0.1, 1 / 6], ["0", "0.1", r"$1/6$"])
+    ax.tick_params(labelsize=9, length=2.5, width=0.6)
+    ax.set_xlabel(r"shift $\mu$ of $q$", fontsize=9), ax.set_ylabel(r"linear signal $c_1^2$", fontsize=9, labelpad=5)
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
     fig.savefig(FIGS / name, dpi=300), plt.close(fig)
@@ -160,7 +163,19 @@ def save_hook(img: np.ndarray, name_fit: str, name_gt: str) -> None:
     gt = Image.fromarray((img * 255).round().astype(np.uint8))
     side = 6 * (BOX[2] - BOX[0])
     for im, name in ((fit, name_fit), (gt, name_gt)):
-        im.crop(BOX).resize((side, side), Image.LANCZOS).save(FIGS / name)
+        im.crop(BOX).resize((side, side), Image.NEAREST).save(FIGS / name)
+
+
+def save_panels() -> None:
+    """The two panels of the paper's Fig. 3 as 400-dpi rasters without their titles (points from the top of the page)."""
+    k = 400 / 72
+    for name, top, bottom in (("mechanism_a", 8.5, 111.0), ("mechanism_b", 127.5, 245.5)):
+        subprocess.run(["pdftoppm", "-r", "400", "-png", "-singlefile", "-x", "0", "-y", str(round(top * k)),
+                        "-W", str(round(219.2 * k)), "-H", str(round((bottom - top) * k)),
+                        str(FIGS / "mechanism.pdf"), str(FIGS / name)], check=True)
+    im = Image.open(FIGS / "mechanism_b.png").convert("RGB")  # its y-label rises into the title row: blank the title only
+    im.paste((255, 255, 255), (round(40 * k), 0, im.width, round((129.9 - 127.5) * k)))
+    im.save(FIGS / "mechanism_b.png")
 
 
 def main() -> None:
@@ -172,6 +187,7 @@ def main() -> None:
     save_image(img, "knob_y.png")
     save_image(rank_transform(img), "knob_T.png")
     save_toy("toy.pdf")
+    save_panels()
 
 
 if __name__ == "__main__":
