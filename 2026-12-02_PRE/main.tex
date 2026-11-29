@@ -1,17 +1,21 @@
 % CS 2883R final project talk, Wed 2 Dec 2026, 5:00 strict. Juntang Wang, Ciro Zhang (paper: Hao Wu, Ciro Zhang, Juntang Wang).
-% Frames (7): 1 Intro (the problem: the 4,096 pixels a fit sees, and the image it must output), 2 Related work, 3 The two knobs on one image (what q and T are, q's form),
-%   4 Why both (toy), 5 Method, 6 Results, 7 Takeaways; References; 16 backups, ordered like the frames (the mechanism check is a backup).
+% Frames (8): 1 Intro (the pixels a fit sees, the standard fit and the truth in the paper's zoom box), 2 Related work, 3 Why both (toy;
+%   motivation before design), 4 The two knobs on one image, 5 Method, 6 Results, 7 Mechanism and regime, 8 Takeaways; References;
+%   16 backups, ordered like the frames.
 % Thesis, verbatim: "Where to query and what to predict act together."
 % Conventions (rules): the MIT 6.7910 DampMuon pattern, so each frame can be read aloud as "to answer <title>, we plot <beat 1>,
 %   and see <beat 2>, yet <its turn>": a question title that follows from the frame before; beat 1 a noun phrase for what is
-%   shown; beat 2 the observation with a "yet"; no captions under figures on main frames; backups keep numbered A-captions,
-%   the method frame shows the paper's own flowchart (a 400-dpi screenshot of Fig. 2 from the compiled paper, figs/pipeline.png; a raster so no hidden page text comes along);
+%   shown; beat 2 the observation with a "yet" only where the turn is genuine; no captions under figures on main frames; backups keep numbered A-captions,
+%   no paper screenshots on main frames: the method frame redraws the paper's Fig. 2 as one row of four boxes read left to right;
 %   tables above and figures below; one green accent (\key) per frame; JointQT's name in green and the pilot-residual purple are identity colors.
-% Figures made for the slides: make_figs.py writes figs/knob_*.png (q of Eq. 6 on Kodak 23 with an example direction; T as the paper's
-%   rank transform, within 0.12 dB of the learned T) and figs/toy_*.png (the paper's channel); bar charts are pgfplots of the paper's numbers.
+% Figures made for the slides: make_figs.py writes figs/intro_seen.png and figs/hook_*.png (the paper's Fig. 4 zoom box, from its stratified
+%   fit and from the image), figs/knob_*.png (q of Eq. 6 on Kodak 23 with an example direction; T as the paper's rank transform, within
+%   0.12 dB of the learned T) and figs/toy.pdf (the paper's channel); bar and line charts are pgfplots of the paper's numbers.
 %   None of these is the controller's selection for an image.
 % Must not imply: that single-index theory holds for images; that every gain is significant (Fourier Urban100 +0.08 dB is not, after Holm);
-%   the venue (double-blind).
+%   that JointQT's Kodak 23 fit is visibly sharper (in the paper's Fig. 4 the difference is small, so that figure stays a backup);
+%   a per-image PSNR for Kodak 23 (the paper reports collection means only); that error maps win at every dense budget (at 16k JointQT
+%   still leads on Kodak); the venue (double-blind).
 % Sources: every number is typed from the paper, _Paper/overleaf_JointQT/main.tex (Secs. 4.2-4.5; printed Tabs. 1, 2, 5, 6, 8, 9, 11, 12, i.e.
 %   source files t01 t02 t06 t08 t10 t11 t12 t04). Bar heights are gains over stratified computed from Tab. 1 and Tab. 2.
 %   figs/ also holds copies of the paper's images/; refs.bib and math_commands.tex are copies of its references.bib and math_commands.tex.
@@ -83,6 +87,7 @@
 \defcitealias{zhang2025symtrans}{Zhang+~25}
 \defcitealias{damian2024computational}{Damian+~24}
 \defcitealias{cornacchia2025}{Cornacchia+~25}
+\defcitealias{hacohen2022active}{Hacohen+~22}
 \defcitealias{li1991}{Li~91}
 \defcitealias{cook1991comment}{Cook \& Weisberg~91}
 \newcommand{\src}[2][]{{\scriptsize\color{mute}\citetalias[#1]{#2}}}
@@ -120,7 +125,7 @@
 \newcommand{\toycell}[2]{\begin{tikzpicture}[baseline=(i.center)]\node[inner sep=0pt] (i) {\includegraphics[width=2.8cm]{#1}};
   \node[anchor=north west, font=\scriptsize, inner sep=1.5pt, fill=white, fill opacity=0.85, text opacity=1] at ([xshift=6pt, yshift=-1pt]i.north west) {$c_1^2 = #2$};\end{tikzpicture}}
 \newenvironment{beats}{\small\raggedright\begin{itemize}\setlength{\itemsep}{3pt}}{\end{itemize}}
-\newenvironment{related}{\footnotesize\raggedright\begin{minipage}[t][2.8cm][t]{\linewidth}\begin{itemize}\setlength{\itemsep}{5pt}}{\end{itemize}\end{minipage}}
+\newenvironment{related}{\footnotesize\raggedright\begin{minipage}[t][3.45cm][t]{\linewidth}\begin{itemize}\setlength{\itemsep}{2pt}}{\end{itemize}\end{minipage}}
 
 \begin{document}
 
@@ -134,29 +139,36 @@
   \vfill
 \end{frame}
 
-% 1. The problem: what a fit sees and what it must output (0:30)
-\begin{frame}[t,label=s1]{Intro: what does a network see on a query budget?}
-  \figzone[4.3cm]{%
-    \pic[0.26\textwidth]{what the network sees}{intro_seen.png}%
-    \hspace{0.04\textwidth}\raisebox{1.6cm}{\Large$\rightarrow$}\hspace{0.04\textwidth}%
-    \pic[0.26\textwidth]{what it must output}{knob_y.png}}
+% 1. The problem: what a standard fit loses at 1.6% of the pixels (0:28)
+\begin{frame}[t,label=s1]{Intro: what happens when a fit sees only 1.6\% of the pixels?}
+  \figzone[4.4cm]{%
+    \begin{minipage}[b]{0.27\textwidth}\centering{\scriptsize the pixels a fit sees}\\[2pt]
+      \begin{tikzpicture}
+        \node[inner sep=0pt, anchor=south west] (i) {\includegraphics[width=\linewidth]{intro_seen.png}};
+        \draw[oiOrange, very thick] ($(i.south west)+(0.027\linewidth,0.410\linewidth)$) rectangle ($(i.south west)+(0.215\linewidth,0.598\linewidth)$);
+      \end{tikzpicture}\end{minipage}%
+    \hspace{0.03\textwidth}\raisebox{1.6cm}{\Large$\rightarrow$}\hspace{0.03\textwidth}%
+    \pic[0.27\textwidth]{standard fit, boxed region}{hook_fit.png}\hspace{0.025\textwidth}%
+    \pic[0.27\textwidth]{ground truth, boxed region}{hook_gt.png}}
   \begin{beats}
-    \item<1-> The 4,096 pixels a network sees (1.6\%), and the image it must output \src{kodak}.
-    \item<2-> Each query costs, yet \key{where to query ($q$) and what to predict ($T$)} stay fixed.
+    \item<1-> The 4,096 pixels a fit sees, its standard fit, and the truth \src{kodak}.
+    \item<2-> Fine detail is lost, yet \key{where to query ($q$) and what to predict ($T$)} stay fixed.
   \end{beats}
+  \foot{\bk{bk-qual}}
 \end{frame}
 
-% 2. Prior work turns one knob (0:25).
-\begin{frame}[label=s3]{Related work: who chooses where to query and what to predict?}
-  \vspace{0.6em}
+% 2. Prior work turns one knob (0:25)
+\begin{frame}[label=s2]{Related work: can prior methods choose both on a budget?}
+  \vspace{0.3em}
   \begin{columns}[t]
     \begin{column}{0.32\textwidth}
       {\small\bfseries Where to query ($q$)}\par\vspace{0.6em}
       \begin{related}
         \item \textbf{Error-driven sampling}\\\src{katharopoulos2018not,kheradmand2024accelerating}
         \item \textbf{Teaching INRs}\\\src{zhang2024int,zhang2026nint}
+        \item \textbf{Active learning}\\\src{hacohen2022active}
       \end{related}
-      {\footnotesize\color{mute}$\rightarrow$ needs the full signal\par}
+      {\footnotesize\color{mute}$\rightarrow$ full signal, or $T$ fixed\par}
     \end{column}
     \begin{column}{0.32\textwidth}
       {\small\bfseries What to predict ($T$)}\par\vspace{0.6em}
@@ -178,36 +190,57 @@
     \item<1-> Prior work, sorted by the knob it turns: $q$ or $T$.
     \item<2-> Each turns one knob, yet \key{none chooses both} from the budget it spends.
   \end{beats}
-  \vspace{0.8em}
+  \vspace{0.5em}
 \end{frame}
 
-% 3. The two knobs on one page (0:40)
-\begin{frame}[t,label=s2]{Our knobs: what are $q$ and $T$?}
+% 3. Why both: a solvable channel (0:34)
+\begin{frame}[t,label=s3]{Why both: can one knob work alone?}
+  \figzone[4.4cm]{\includegraphics[height=4.4cm]{toy.pdf}}
+  \begin{beats}
+    \item<1-> A toy target $Y = (S+\mu)\,\xi$ against its hidden $S$, for each choice of $q$ and $T$.
+    \item<2-> Neither knob alone shows a trend, yet \key{together they do}, peaking at $\mu = \sqrt2$.
+  \end{beats}
+  \foot{\bk{bk-channel} \quad \bk{bk-recovery}}
+\end{frame}
+
+% 4. The two knobs on one image (0:36)
+\begin{frame}[t,label=s4]{Our knobs: what are $q$ and $T$ on an image?}
   \figzone[4.6cm]{%
-    \begin{minipage}[b]{0.41\textwidth}\centering
+    \begin{minipage}[b]{0.39\textwidth}\centering
       {\small\bfseries Query law $q$}\par\vspace{3pt}
-      \pic[0.45\linewidth]{grid $p_0$ (usual)}{knob_grid.png}\hfill
-      \pic[0.45\linewidth]{$q_\delta$, \textcolor{methodOurs}{shifted half}}{knob_q.png}\par\vspace{4pt}
-      {\footnotesize $q_\delta = \tfrac12\,p_0 + \tfrac12\,(p_0 \text{ shifted by } \delta\vv)$}
-    \end{minipage}\hfill
-    \begin{minipage}[b]{0.55\textwidth}\centering
-      {\small\bfseries Target transform $T$}\par\vspace{3pt}
-      \pic[0.32\linewidth]{raw colors $\vy$}{knob_y.png}\hfill
-      \begin{minipage}[b]{0.31\linewidth}\centering{\scriptsize per channel}\\[2pt]
+      \pic[0.47\linewidth]{base $p_0$}{knob_grid.png}\hfill
+      \begin{minipage}[b]{0.47\linewidth}\centering{\scriptsize $q_\delta$, \textcolor{methodOurs}{shifted half}}\\[2pt]
         \begin{tikzpicture}
-          \begin{axis}[scale only axis, width=1.6cm, height=1.9cm, xmin=0, xmax=1, ymin=0, ymax=1, xtick={0,1}, ytick={0,1},
-            tick label style={font=\tiny}, label style={font=\tiny}, xlabel={$y$}, ylabel={$T(y)$},
-            xlabel style={yshift=5pt}, ylabel style={yshift=-7pt}, axis line style={black!45}]
-            \addplot[black!35, densely dashed, domain=0:1] {x};
+          \node[inner sep=0pt, anchor=south west] (q) {\includegraphics[width=\linewidth]{knob_q.png}};
+          \coordinate (c) at ($(q.south west)+(0.5\linewidth,0.5\linewidth)$);
+          \coordinate (e) at ($(q.south west)+(0.254\linewidth,0.671\linewidth)$);
+          \draw[-{Stealth[length=6pt,width=5pt]}, white, line width=2.4pt] (c) -- (e);
+          \draw[-{Stealth[length=5pt,width=4pt]}, ink, line width=1.1pt] (c) -- (e);
+          \node[font=\scriptsize, fill=white, fill opacity=0.85, text opacity=1, inner sep=1pt, anchor=south east] at (e) {$\vv$};
+        \end{tikzpicture}\end{minipage}\par\vspace{5pt}
+      {\footnotesize $q_\delta(\vu) = \tfrac12\,p_0(\vu) + \tfrac12\,\N(\vu;\delta\vv,\mI)$}\par
+      {\scriptsize\color{mute} latent $\vu$, pixel $\Phi(\vu)$\par}
+    \end{minipage}\hfill
+    \begin{minipage}[b]{0.58\textwidth}\centering
+      {\small\bfseries Target transform $T$}\par\vspace{3pt}
+      \pic[0.29\linewidth]{raw colors $\vy$}{knob_y.png}\hfill
+      \begin{minipage}[b]{0.36\linewidth}\centering{\scriptsize per channel}\\[2pt]
+        \begin{tikzpicture}
+          \begin{axis}[scale only axis, width=1.95cm, height=1.75cm, xmin=0, xmax=1, ymin=0, ymax=1, xtick={0,1}, ytick={0,1},
+            tick label style={font=\scriptsize}, label style={font=\scriptsize}, xlabel={$y$}, ylabel={$T(y)$},
+            xlabel style={yshift=6pt}, ylabel style={yshift=-9pt}, axis line style={black!45}, tick style={black!45}]
+            \addplot[black!30, densely dashed, domain=0:1] {x};
             \addplot[red!80!black, thick] table[x=y, y=R] {figs/knob_T_curve.dat};
             \addplot[methodOurs!70!black, thick] table[x=y, y=G] {figs/knob_T_curve.dat};
             \addplot[oiBlue, thick] table[x=y, y=B] {figs/knob_T_curve.dat};
           \end{axis}
         \end{tikzpicture}
       \end{minipage}\hfill
-      \pic[0.32\linewidth]{$T(\vy)$, e.g.\ equalized}{knob_T.png}\par\vspace{4pt}
-      {\footnotesize $T_a$: piecewise linear, per channel}
+      \pic[0.29\linewidth]{equalized $T(\vy)$}{knob_T.png}\par\vspace{5pt}
+      {\footnotesize $T_a$: piecewise linear}\par
+      {\scriptsize\color{mute} need not be invertible\par}
     \end{minipage}}
+  \vspace{0.2em}
   \begin{beats}
     \item<1-> Both knobs: $q$ shifts half the queries along $\vv$; $T$ remaps each color.
     \item<2-> The net first fits $T(\vy)$ under $q$, yet \key{ends on the raw $\vy$}.
@@ -215,87 +248,127 @@
   \foot{\bk{bk-score}}
 \end{frame}
 
-
-% 4. The key insight: a solvable channel (0:40)
-\begin{frame}[t,label=s4]{Why both: can one knob work alone?}
-  \figzone[4.4cm]{%
-    \begin{minipage}[c]{0.6\textwidth}\centering
-      \setlength{\tabcolsep}{3pt}
-      \begin{tabular}{@{}r cc@{}}
-        & {\scriptsize raw target $Y$} & {\scriptsize $T(Y) = Y^2$} \\[1pt]
-        {\scriptsize\shortstack[r]{base\\$p_0$}} & \toycell{toy_base_raw}{0} & \toycell{toy_base_sq}{0} \\
-        {\scriptsize\shortstack[r]{shifted\\$q$}} & \toycell{toy_shift_raw}{0} & \toycell{toy_shift_sq}{\key{0.17}} \\
-      \end{tabular}
-    \end{minipage}\hfill
-    \begin{minipage}[c]{0.37\textwidth}\centering
-      \begin{tikzpicture}
-        \begin{axis}[width=5.0cm, height=3.6cm, xmin=0, xmax=4, ymin=0, ymax=0.2, xtick={0,1.414,4}, xticklabels={0,$\sqrt2$,4},
-          ytick={0,0.1,0.17}, yticklabels={0,0.1,0.17}, tick label style={font=\tiny}, label style={font=\scriptsize},
-          xlabel={shift $\mu$ of $q$}, ylabel={linear signal $c_1^2$}, axis x line*=bottom, axis y line*=left, clip=false]
-          \addplot[methodOurs, thick, domain=0:4, samples=120] {4*x^2/(8+16*x^2+2*x^4)};
-          \addplot[only marks, mark=*, mark size=1.6pt, black] coordinates {(1.414,0.1667)};
-          \draw[densely dashed, black!50] (axis cs:1.414,0) -- (axis cs:1.414,0.1667);
-        \end{axis}
-      \end{tikzpicture}
-    \end{minipage}}
+% 5. The method (0:40)
+\begin{frame}[t,label=s5]{Method: how does JointQT choose and train with both?}
+  \figzone[3.4cm]{%
+  \begin{tikzpicture}[font=\footnotesize, node distance=4.5mm, >={Stealth[length=5pt]},
+      box/.style={draw, rounded corners=2pt, align=center, text width=2.85cm, minimum height=1.6cm, inner sep=3pt},
+      pilot/.style={box, fill=oiSkyBlue!18, draw=oiBlue!80!black},
+      fit/.style={box, fill=methodOurs!8, draw=methodOurs!70!black},
+      lane/.style={font=\scriptsize, text=mute, inner xsep=0pt}]
+    \node[pilot] (p) {\textbf{Two pilots}\\[2pt]$N/4$ labels ${\sim}\,p_0$\\pick $(q^\star, T^\star)$};
+    \node[fit, right=of p] (f) {\textbf{Fresh queries}\\[2pt]$3N/4$ labels ${\sim}\,q^\star$\\half along $\vv$};
+    \node[fit, right=of f, draw=methodOurs, line width=1.3pt, fill=methodOurs!16] (s1) {\textbf{Stage 1}, under $q^\star$\\[2pt]fit $T^\star(\vy)$\\\textbf{no} $p_0$ weights};
+    \node[fit, right=of s1] (s2) {\textbf{Stage 2}, under $p_0$\\[2pt]reset head, fit $\vy$\\weights $p_0/q^\star \le 2$};
+    \draw[->, semithick] (p) -- (f);
+    \draw[->, semithick] (f) -- (s1);
+    \draw[->, semithick] (s1) -- (s2);
+    \node[lane, anchor=south west] at ([yshift=3pt]p.north west) {controller: sees only paid labels};
+    \node[lane, anchor=south west] at ([yshift=3pt]s1.north west) {learner: one network};
+  \end{tikzpicture}}
   \begin{beats}
-    \item<1-> A toy target $Y = (S+\mu)\,\xi$ against its hidden $S$, for each pair of knobs.
-    \item<2-> Neither knob alone shows a trend, yet \key{together they do}, peaking at $\mu = \sqrt2$.
-  \end{beats}
-  \foot{\bk{bk-channel} \quad \bk{bk-recovery}}
-\end{frame}
-
-% 5. The method (0:45)
-\begin{frame}[t,label=s5]{Method: how do we choose and use both?}
-  \figzone[4.5cm]{\includegraphics[width=0.92\textwidth]{pipeline.png}}
-  \begin{beats}
-    \item<1-> The paper's pipeline: a pilot picks $(q^\star, T^\star)$, then two training stages.
+    \item<1-> The pipeline: two pilots pick $(q^\star, T^\star)$, then two training stages.
     \item<2-> Stage 2 reweights to $p_0$, yet \key{stage 1 must not}: $\E_q\big[\tfrac{p_0}{q}\,g\big] = \E_{p_0}[g]$.
   \end{beats}
   \foot{\bk{bk-score} \quad \bk{bk-cancel}}
 \end{frame}
 
-% 6. Main result (0:35)
-\begin{frame}[t,label=s6]{Experiments: does it beat stratified sampling at the same budget?}
-  \figzone{%
-  \begin{tikzpicture}
-    \begin{axis}[ybar, width=0.86\textwidth, height=4.1cm, bar width=8.5pt,
+% 6. Main result (0:38)
+\begin{frame}[t,label=s6]{Experiments: does JointQT beat baselines at the same budget?}
+  \figzone[3.9cm]{%
+  \begin{tikzpicture}[vlabel/.style={font=\scriptsize\bfseries, text=methodOurs, anchor=south, inner sep=1.5pt}]
+    \begin{axis}[ybar=2pt, width=0.86\textwidth, height=4.0cm, bar width=9pt,
       symbolic x coords={Kodak-24,DIV2K-val,Urban100}, xtick=data, enlarge x limits=0.22,
-      ymin=-0.12, ymax=0.75, ytick={0,0.2,0.4,0.6}, ylabel={gain over stratified (dB)},
-      tick label style={font=\scriptsize}, label style={font=\scriptsize},
-      axis x line*=bottom, axis y line*=left, ymajorgrids, grid style={gray!12},
-      legend style={font=\scriptsize, draw=none, fill=none, at={(0.5,1.02)}, anchor=south, legend columns=4,
+      ymin=-0.12, ymax=0.9, ytick={0,0.2,0.4,0.6}, ylabel={gain over stratified (dB)},
+      tick label style={font=\scriptsize}, label style={font=\scriptsize}, x tick label style={yshift=-2pt},
+      axis x line*=bottom, axis y line*=left, axis line style={black!45}, tick style={black!45}, x tick style={draw=none},
+      extra y ticks={0}, extra y tick labels={}, extra y tick style={grid=major, major grid style={black!55, thin}},
+      legend style={font=\scriptsize, draw=none, fill=none, at={(0.5,1.0)}, anchor=south, legend columns=4,
         /tikz/every even column/.append style={column sep=8pt}}, area legend]
-      \addplot[fill=oiPurple!75, draw=none] coordinates {(Kodak-24,0.14) (DIV2K-val,-0.09) (Urban100,0.25)};
-      \addplot[fill=oiOrange!85, draw=none] coordinates {(Kodak-24,0.12) (DIV2K-val,0.08) (Urban100,0.09)};
-      \addplot[fill=oiBlue!80, draw=none] coordinates {(Kodak-24,0.24) (DIV2K-val,0.19) (Urban100,0.17)};
-      \addplot[fill=methodOurs, draw=none, error bars/.cd, y dir=both, y explicit, error bar style={black, semithick}]
+      \addplot[fill=oiPurple!40, draw=none] coordinates {(Kodak-24,0.14) (DIV2K-val,-0.09) (Urban100,0.25)};
+      \addplot[fill=oiOrange!40, draw=none] coordinates {(Kodak-24,0.12) (DIV2K-val,0.08) (Urban100,0.09)};
+      \addplot[fill=oiBlue!40, draw=none] coordinates {(Kodak-24,0.24) (DIV2K-val,0.19) (Urban100,0.17)};
+      \addplot[fill=methodOurs, draw=none, error bars/.cd, y dir=both, y explicit, error bar style={black!70, semithick}]
         coordinates {(Kodak-24,0.57) += (0,0.14) -= (0,0.13) (DIV2K-val,0.51) += (0,0.08) -= (0,0.07) (Urban100,0.32) += (0,0.08) -= (0,0.09)};
       \legend{Pilot-residual, $T$ only, $q$ only, JointQT}
+      \node[vlabel] at ([xshift=16.5pt]axis cs:Kodak-24,0.71) {+0.57};
+      \node[vlabel] at ([xshift=16.5pt]axis cs:DIV2K-val,0.59) {+0.51};
+      \node[vlabel] at ([xshift=16.5pt]axis cs:Urban100,0.40) {+0.32};
     \end{axis}
   \end{tikzpicture}}
   \begin{beats}
     \item<1-> PSNR gain over stratified sampling: SIREN, 4,096 queries, 224 images.
-    \item<2-> JointQT gains \key{0.32--0.57 dB}, yet either knob alone adds at most 0.24.
+    \item<2-> Either knob alone adds at most 0.24 dB, yet \key{together they add 0.32--0.57 dB}.
+    \item<3-> With Fourier features: +0.46 and +0.42 dB, but only +0.08 on Urban100 (n.s.).
   \end{beats}
-  \foot{\bk{bk-qual} \quad \bk{bk-mechanism} \quad \bk{bk-table} \quad \bk{bk-tests} \quad \bk{bk-setup}}
+  \foot{\bk{bk-qual} \quad \bk{bk-table} \quad \bk{bk-tests} \quad \bk{bk-setup}}
 \end{frame}
 
+% 7. Mechanism and regime (0:36)
+\begin{frame}[t,label=s7]{Mechanism: why does it work, and when does it stop helping?}
+  \figzone[4.5cm]{%
+    \begin{minipage}[b]{0.43\textwidth}\centering
+      \begin{tikzpicture}
+        \begin{axis}[ybar=1.5pt, width=1.0\linewidth, height=3.9cm, bar width=7pt,
+          symbolic x coords={Kodak-24,DIV2K-val,Urban100}, xtick=data, enlarge x limits=0.22,
+          ymin=0, ymax=0.68, ytick={0,0.2,0.4,0.6}, ylabel={gain over stratified (dB)}, title={one part changed},
+          tick label style={font=\scriptsize}, label style={font=\scriptsize}, title style={font=\scriptsize, yshift=-5pt},
+          x tick style={draw=none}, axis x line*=bottom, axis y line*=left, axis line style={black!45}, tick style={black!45},
+          legend to name=mechlegend, legend style={font=\scriptsize, draw=none, fill=none, legend columns=3,
+            legend cell align=left, /tikz/every even column/.append style={column sep=8pt}}, area legend]
+          \addplot[fill=methodOurs, draw=none] coordinates {(Kodak-24,0.57) (DIV2K-val,0.51) (Urban100,0.32)};
+          \addplot[fill=oiBlue!40, draw=none] coordinates {(Kodak-24,0.08) (DIV2K-val,0.10) (Urban100,0.04)};
+          \addplot[fill=black!40, draw=none] coordinates {(Kodak-24,0.05) (DIV2K-val,0.02) (Urban100,0.03)};
+          \legend{JointQT, random $\vv$, stage 1 reweighted}
+        \end{axis}
+      \end{tikzpicture}
+    \end{minipage}\hfill
+    \begin{minipage}[b]{0.55\textwidth}\centering
+      \begin{tikzpicture}
+      \begin{groupplot}[group style={group size=2 by 1, horizontal sep=0.9cm},
+        width=0.56\linewidth, height=3.9cm, xmode=log, log basis x=2,
+        xtick={1024,4096,16384}, xticklabels={1k,4k,16k}, xmin=780, xmax=21000,
+        ymin=-0.25, ymax=0.68, ytick={0,0.2,0.4,0.6},
+        tick label style={font=\scriptsize}, label style={font=\scriptsize}, title style={font=\scriptsize, yshift=-5pt},
+        axis x line*=bottom, axis y line*=left, axis line style={black!45}, tick style={black!45},
+        xlabel={queries $N$}, xlabel style={yshift=3pt},
+        legend style={font=\scriptsize, draw=none, fill=none, legend columns=2, /tikz/every even column/.append style={column sep=8pt}}]
+      \nextgroupplot[title={Kodak-24}, legend to name=regimelegend]
+        \addplot[line/strat] coordinates {(780,0) (21000,0)};
+        \addlegendentry{Stratified}
+        \addplot[line/resid] coordinates {(1024,-0.18) (4096,0.14) (16384,0.08)};
+        \addlegendentry{Pilot-residual}
+        \addplot[line/ours] coordinates {(1024,0.25) (4096,0.57) (16384,0.14)};
+      \nextgroupplot[title={Urban100}]
+        \addplot[line/strat] coordinates {(780,0) (21000,0)};
+        \addplot[line/resid] coordinates {(1024,-0.14) (4096,0.25) (16384,0.29)};
+        \addplot[line/ours] coordinates {(1024,0.12) (4096,0.32) (16384,-0.02)};
+      \end{groupplot}
+      \end{tikzpicture}
+    \end{minipage}\\[3pt]
+    \ref{mechlegend}\hspace{1.6em}\ref{regimelegend}}
+  \begin{beats}
+    \item<1-> Gain over stratified when one part changes (left), and across budgets (right).
+    \item<2-> Reweighting stage 1 \key{erases the gain}, yet at 16k error maps win on Urban100.
+  \end{beats}
+  \foot{\bk{bk-mechanism} \quad \bk{bk-ablation} \quad \bk{bk-budgetplot} \quad \bk{bk-failure}}
+\end{frame}
 
-% 7. What it means (0:30)
+% 8. What it means (0:28)
 \begin{frame}[label=s8]{Conclusion: takeaways}
   \begin{beats}\setlength{\itemsep}{10pt}
     \item<1-> Where to query and what to predict \key{act together}.
-    \item<2-> Weights in every stage cancel a query law: train one stage under it.
-    \item<3-> \textbf{JointQT}: +0.32--0.57 dB for 11\% more time, best at 1--2\% of the pixels.
+    \item<2-> Weights in every stage cancel a query law: train stage 1 under it.
+    \item<3-> \textbf{JointQT}: +0.32--0.57 dB (SIREN), 11\% more time, best at 1--2\% of pixels.
+    \item<4-> {\color{mute}Next: several shifted components; radiance fields and SDFs.}
   \end{beats}
-  \foot{\bk{bk-mechanism} \quad \bk{bk-budgetplot} \quad \bk{bk-cost} \quad \bk{bk-scope}}
+  \foot{\bk{bk-budget} \quad \bk{bk-cost} \quad \bk{bk-scope}}
 \end{frame}
 
 \appendix
 {\setbeamertemplate{footline}{}
 \begin{frame}[t, noframenumbering]{References}
-  \nocite{sitzmann2020,tancik2020,kodak,agustsson2017,huang2015,katharopoulos2018not,zhang2024int,zhang2026nint,kheradmand2024accelerating,box1964analysis,zhang2025symtrans,damian2024computational,cornacchia2025,li1991,cook1991comment}
+  \nocite{sitzmann2020,tancik2020,kodak,agustsson2017,huang2015,katharopoulos2018not,zhang2024int,zhang2026nint,kheradmand2024accelerating,box1964analysis,zhang2025symtrans,damian2024computational,cornacchia2025,hacohen2022active,li1991,cook1991comment}
   {\fontsize{5.5}{6.6}\selectfont\setlength{\bibsep}{1.5pt plus 0.3pt}\setlength{\columnsep}{1.2em}
   \begin{multicols}{2}\bibliography{refs}\end{multicols}}
 \end{frame}}
@@ -316,27 +389,27 @@
     In general & \lambda_k(q) = \big\|\E_q[h_k(S) \mid Y]\big\|_{L^2} = \sup_{T}\, |c_k(q, T)| & $T$ centered, unit variance\\
   \end{tabular}\par}
   \vspace{0.3em}{\scriptsize\color{mute} At $\mu = 0$ the symmetry $(S, \xi) \mapsto (-S, -\xi)$ gives $\E[S \mid Y] = 0$: first-moment pilots \citep{li1991} are blind, so the pilot adds second-order slices \citep{cook1991comment}.\par}
-  \foot{\back{s4}{frame 4}}
+  \foot{\back{s3}{frame 3}}
 \end{frame}
 
 \begin{frame}[label=bk-recovery]{\bktitle{bk-recovery}}
   \headline{Recovery of the hidden direction follows the exact strength $c_1^2$, not the shift.}
   {\centering\includegraphics[height=4.6cm, trim=0 134pt 0 0, clip]{mechanism}\par}
   \figcap{$d = 64$, 200 trials per point, 13 shifts $\mu \in [0, 3]$. Curves: $c_1/\sqrt{c_1^2 + (d-1)/n}$, no fitted constant. Shifts on both sides of $\sqrt2$ with equal $c_1^2$ recover equally; the raw label stays near chance.}
-  \foot{\back{s4}{frame 4}}
+  \foot{\back{s3}{frame 3}}
 \end{frame}
 
 \begin{frame}[label=bk-score]{\bktitle{bk-score}}
   \headline{The score prefers a pair only when the pilot can estimate its signal.}
   \begin{beats}
     \item Direction: leading eigenvector of $\mM_1/\operatorname{tr}\mM_1 + \mM_2/\operatorname{tr}\mM_2$ on pilot A, 12 label slices \citep{li1991,cook1991comment}.
-    \item Queries: $q_\delta(\vu) = \tfrac12\, p_0(\vu) + \tfrac12\, \N(\vu; \delta\vv, \mI_2)$, 17 shifts $\delta \in [-0.75, 0.75]$; $\delta = 0$ is the base law.
+    \item Queries: $q_\delta(\vu) = \tfrac12\, p_0(\vu) + \tfrac12\, \N(\vu; \delta\vv, \mI_2)$, 17 shifts $\delta \in [-0.75, 0.75]$; latent $\vu$, pixel $\Phi(\vu)$, $p_0 = \N(\mathbf 0, \mI_2)$.
     \item Transform: $T_a$ piecewise linear per channel, 12 knots at pilot-label quantiles; need not be invertible.
   \end{beats}
   \vspace{0.3em}
   {\centering\small$\displaystyle \widehat J(q, a) = \frac{\widehat m_1^{\top} \widehat m_2}{\operatorname{tr}(\widehat\Sigma)/n_{\mathrm{eff}} + \eta} - \rho\, \|D^2 a\|_2^2$\par}
   \vspace{0.3em}{\scriptsize\color{mute} $\widehat m_1, \widehat m_2$: two estimates of $\E_q[\psi_q(\vu)\,\widetilde T_a(Y)]$, one per half of pilot B, with $\psi_q$ the degree-1 and degree-2 monomials of $\vu$; their product has no squared-mean bias. The denominator discounts moments the pilot cannot estimate; the last term penalizes rough transforms. $a$: 100 Adam steps per $\delta$; $\delta$ rejected if $n_{\mathrm{eff}}$ is below half of pilot B.\par}
-  \foot{\back{s2}{frame 3} \quad \back{s5}{frame 5}}
+  \foot{\back{s4}{frame 4} \quad \back{s5}{frame 5}}
 \end{frame}
 
 \begin{frame}[label=bk-cancel]{\bktitle{bk-cancel}}
@@ -371,7 +444,7 @@
     \includegraphics[width=0.17\textwidth]{qual_img_081_uniform.jpg} \\
   \end{tabular}\par}
   \figcap{SIREN, $N = 4{,}096$; insets magnify the boxed region twofold. Top: Kodak image 23. Bottom: Urban100 image 81.}
-  \foot{\back{s6}{frame 6}}
+  \foot{\back{s1}{frame 1} \quad \back{s6}{frame 6}}
 \end{frame}
 
 \begin{frame}[label=bk-setup]{\bktitle{bk-setup}}
@@ -392,7 +465,7 @@
 \begin{frame}[label=bk-table]{\bktitle{bk-table}}
   \headline{Best PSNR in 5 of 6 settings; pilot-residual leads on Urban100 (Fourier).}
   \tabcap{$N = 4{,}096$; mean over images and five seeds (seed standard deviations in the paper's Table 1). Top two per column and backbone: \colorbox{tabfirst}{\textbf{1st}} / \colorbox{tabsecond}{2nd}.}
-  {\centering\begin{adjustbox}{max width=\textwidth, max totalheight=5.3cm}\setlength{\tabcolsep}{4pt}
+  {\centering\begin{adjustbox}{max width=\textwidth, max totalheight=5.2cm}\setlength{\tabcolsep}{4pt}
   \begin{tabular}{@{}lccccccccc@{}}
     \toprule
     & \multicolumn{3}{c}{Kodak-24} & \multicolumn{3}{c}{DIV2K-val} & \multicolumn{3}{c}{Urban100} \\
@@ -470,7 +543,7 @@
     \end{axis}
   \end{tikzpicture}}
   \srcline{SIREN, $N = 4{,}096$; each bar changes one part of JointQT.}
-  \foot{\back{s6}{frame 6} \quad \back{s8}{frame 7} \quad \bk{bk-ablation}}
+  \foot{\back{s7}{frame 7} \quad \bk{bk-ablation}}
 \end{frame}
 
 \begin{frame}[label=bk-ablation]{\bktitle{bk-ablation}}
@@ -545,7 +618,7 @@
     \end{column}
   \end{columns}
   \figcap{$N = 4{,}096$. Red: Urban100 images with $\widehat J \ge 38$ and a negative gain, by image index.}
-  \foot{\back{s6}{frame 6} \quad \back{s8}{frame 7}}
+  \foot{\back{s6}{frame 6} \quad \back{s7}{frame 7}}
 \end{frame}
 
 \begin{frame}[label=bk-budgetplot]{\bktitle{bk-budgetplot}}
@@ -588,7 +661,7 @@
   \end{tikzpicture}\\[2pt]
   \ref{budgetlegend}\par}
   \figcap{SIREN; PSNR gain over stratified at the same budget. At 1,024 each pilot holds 128 labels and $q$ only falls below stratified.}
-  \foot{\back{s8}{frame 7}}
+  \foot{\back{s7}{frame 7}}
 \end{frame}
 
 \begin{frame}[label=bk-budget]{\bktitle{bk-budget}}
@@ -612,7 +685,7 @@
     Better single component & $+$0.15 & $+$0.29 & $+$0.09 & $+$0.21 & $+$0.25 & $+$0.03 & $-$0.01 & $-$0.01 & $-$0.05 \\
     \bottomrule
   \end{tabular}\end{adjustbox}\par}
-  \foot{\back{s8}{frame 7}}
+  \foot{\back{s7}{frame 7} \quad \back{s8}{frame 8}}
 \end{frame}
 
 \begin{frame}[label=bk-cost]{\bktitle{bk-cost}}
@@ -633,7 +706,7 @@
     JointQT & 0.94 & 10.96 & 11.92 & $+$11.1\% \\
     \bottomrule
   \end{tabular}\par}
-  \foot{\back{s8}{frame 7}}
+  \foot{\back{s8}{frame 8}}
 \end{frame}
 
 \begin{frame}[label=bk-scope]{\bktitle{bk-scope}}
@@ -645,7 +718,7 @@
     \item \textbf{Limits}: one shifted component in a 2-D latent; moderate rank correlation; image fitting only.
     \item \textbf{Next}: multi-component or learned query laws; radiance fields and SDFs, where budgets are tighter.
   \end{beats}
-  \foot{\back{s8}{frame 7}}
+  \foot{\back{s8}{frame 8}}
 \end{frame}
 \fi
 
