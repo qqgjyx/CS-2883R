@@ -10,7 +10,8 @@
 %   tables above and figures below; one green accent (\key) per frame; JointQT's name in green and the pilot-residual purple are identity colors.
 % Figures made for the slides: make_figs.py writes figs/intro_seen.png and figs/hook_*.png (the paper's Fig. 4 zoom box, from its stratified
 %   fit and from the image), figs/knob_*.png (q of Eq. 6 on Kodak 23 with an example direction; T as the paper's rank transform, within
-%   0.12 dB of the learned T) and figs/toy.pdf (the paper's channel); bar and line charts are pgfplots of the paper's numbers.
+%   0.12 dB of the learned T), figs/toy.pdf (the paper's channel) and figs/mechanism_*.png (the two panels of the paper's Fig. 3 as
+%   rasters, so no clipped text rides along); bar and line charts are pgfplots of the paper's numbers.
 %   None of these is the controller's selection for an image.
 % Must not imply: that single-index theory holds for images; that every gain is significant (Fourier Urban100 +0.08 dB is not, after Holm);
 %   that JointQT's Kodak 23 fit is visibly sharper (in the paper's Fig. 4 the difference is small, so that figure stays a backup);
@@ -187,7 +188,7 @@
   \end{columns}
   \vfill
   \begin{beats}
-    \item<1-> Prior work, sorted by the knob it turns: $q$ or $T$.
+    \item<1-> Prior work in three groups: sampling ($q$), target transforms ($T$), and theory.
     \item<2-> Each turns one knob, yet \key{none chooses both} from the budget it spends.
   \end{beats}
   \vspace{0.5em}
@@ -243,7 +244,7 @@
   \vspace{0.2em}
   \begin{beats}
     \item<1-> Both knobs: $q$ shifts half the queries along $\vv$; $T$ remaps each color.
-    \item<2-> The net first fits $T(\vy)$ under $q$, yet \key{ends on the raw $\vy$}.
+    \item<2-> Half of $q_\delta$ stays on $p_0$ for coverage; the \key{shifted half} and $T$ expose the signal.
   \end{beats}
   \foot{\bk{bk-score}}
 \end{frame}
@@ -257,18 +258,18 @@
       fit/.style={box, fill=methodOurs!8, draw=methodOurs!70!black},
       lane/.style={font=\scriptsize, text=mute, inner xsep=0pt}]
     \node[pilot] (p) {\textbf{Two pilots}\\[2pt]$N/4$ labels ${\sim}\,p_0$\\pick $(q^\star, T^\star)$};
-    \node[fit, right=of p] (f) {\textbf{Fresh queries}\\[2pt]$3N/4$ labels ${\sim}\,q^\star$\\half along $\vv$};
+    \node[fit, right=of p] (f) {\textbf{Fresh queries}\\[2pt]$3N/4$ labels ${\sim}\,q^\star$\\$\tfrac12\,p_0$, $\tfrac12$ along $\vv$};
     \node[fit, right=of f, draw=methodOurs, line width=1.3pt, fill=methodOurs!16] (s1) {\textbf{Stage 1}, under $q^\star$\\[2pt]fit $T^\star(\vy)$\\\textbf{no} $p_0$ weights};
     \node[fit, right=of s1] (s2) {\textbf{Stage 2}, under $p_0$\\[2pt]reset head, fit $\vy$\\weights $p_0/q^\star \le 2$};
     \draw[->, semithick] (p) -- (f);
     \draw[->, semithick] (f) -- (s1);
     \draw[->, semithick] (s1) -- (s2);
     \node[lane, anchor=south west] at ([yshift=3pt]p.north west) {controller: sees only paid labels};
-    \node[lane, anchor=south west] at ([yshift=3pt]s1.north west) {learner: one network};
+    \node[lane, anchor=south west] at ([yshift=3pt]s1.north west) {learner: one network, all $N$ labels};
   \end{tikzpicture}}
   \begin{beats}
     \item<1-> The pipeline: two pilots pick $(q^\star, T^\star)$, then two training stages.
-    \item<2-> Stage 2 reweights to $p_0$, yet \key{stage 1 must not}: $\E_q\big[\tfrac{p_0}{q}\,g\big] = \E_{p_0}[g]$.
+    \item<2-> Stage 1 \key{skips $p_0$ weights}, since $\E_q\big[\tfrac{p_0}{q}\,g\big] = \E_{p_0}[g]$ would cancel $q$.
   \end{beats}
   \foot{\bk{bk-score} \quad \bk{bk-cancel}}
 \end{frame}
@@ -297,7 +298,7 @@
     \end{axis}
   \end{tikzpicture}}
   \begin{beats}
-    \item<1-> PSNR gain over stratified sampling: SIREN, 4,096 queries, 224 images.
+    \item<1-> PSNR gain over stratified: SIREN, 4,096 queries, 224 images; whiskers, 95\% CI.
     \item<2-> Either knob alone adds at most 0.24 dB, yet \key{together they add 0.32--0.57 dB}.
     \item<3-> With Fourier features: +0.46 and +0.42 dB, but only +0.08 on Urban100 (n.s.).
   \end{beats}
@@ -311,7 +312,8 @@
       \begin{tikzpicture}
         \begin{axis}[ybar=1.5pt, width=1.0\linewidth, height=3.9cm, bar width=7pt,
           symbolic x coords={Kodak-24,DIV2K-val,Urban100}, xtick=data, enlarge x limits=0.22,
-          ymin=0, ymax=0.68, ytick={0,0.2,0.4,0.6}, ylabel={gain over stratified (dB)}, title={one part changed},
+          ymin=-0.25, ymax=0.68, ytick={0,0.2,0.4,0.6}, ylabel={gain over stratified (dB)}, title={one part changed},
+          extra y ticks={0}, extra y tick labels={}, extra y tick style={grid=major, major grid style={black!55, thin}},
           tick label style={font=\scriptsize}, label style={font=\scriptsize}, title style={font=\scriptsize, yshift=-5pt},
           x tick style={draw=none}, axis x line*=bottom, axis y line*=left, axis line style={black!45}, tick style={black!45},
           legend to name=mechlegend, legend style={font=\scriptsize, draw=none, fill=none, legend columns=3,
@@ -394,7 +396,7 @@
 
 \begin{frame}[label=bk-recovery]{\bktitle{bk-recovery}}
   \headline{Recovery of the hidden direction follows the exact strength $c_1^2$, not the shift.}
-  {\centering\includegraphics[height=4.6cm, trim=0 134pt 0 0, clip]{mechanism}\par}
+  {\centering\includegraphics[height=4.2cm]{mechanism_a.png}\par}
   \figcap{$d = 64$, 200 trials per point, 13 shifts $\mu \in [0, 3]$. Curves: $c_1/\sqrt{c_1^2 + (d-1)/n}$, no fitted constant. Shifts on both sides of $\sqrt2$ with equal $c_1^2$ recover equally; the raw label stays near chance.}
   \foot{\back{s3}{frame 3}}
 \end{frame}
@@ -575,7 +577,7 @@
 
 \begin{frame}[label=bk-scoregain]{\bktitle{bk-scoregain}}
   \headline{Score against gain: Spearman 0.40; the gain is positive on 89\% of images.}
-  {\centering\includegraphics[height=4.6cm, trim=0 0 0 112pt, clip]{mechanism}\par}
+  {\centering\includegraphics[height=4.2cm]{mechanism_b.png}\par}
   \figcap{SIREN, $N = 4{,}096$, 224 images; black: binned median. Within collections: 0.46 (Kodak), 0.63 (DIV2K), 0.31 (Urban100).}
   \foot{\back{s6}{frame 6}}
 \end{frame}
