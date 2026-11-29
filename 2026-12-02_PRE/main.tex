@@ -1,0 +1,618 @@
+% CS 2883R final project talk, Wed 2 Dec 2026, 5:00 strict. Juntang Wang, Ciro Zhang (paper: Hao Wu, Ciro Zhang, Juntang Wang).
+% Every number is typed from the paper, _Paper/overleaf_JointQT/main.tex (Secs. 4.2-4.5, Tabs. 1, 2, 4, 6, 8, 10, 12); figs/ are copies of its images/,
+% refs.bib and math_commands.tex copies of its references.bib and math_commands.tex. Speaker script: https://claude.ai/artifact/5W2GjpNTa89B4uSFppQCFK
+% pdfLaTeX. Build in a scratch copy (OneDrive truncates .aux here): latexmk -pdf main.tex
+% Upload build (no overlays, no backups): latexmk -pdf -jobname=main_upload -usepretex='\def\uploadmode{1}\PassOptionsToClass{handout}{beamer}' main.tex
+% Do not name the venue on any slide: the paper is under double-blind review.
+\documentclass[aspectratio=169,12pt,xcolor=table]{beamer}
+\usetheme[progressbar=none]{moloch}
+\usefonttheme{professionalfonts}  % math stays Computer Modern
+\usepackage[sfdefault,light,lining,tabular]{FiraSans}
+\usepackage[T1]{fontenc}
+\usepackage{tikz,booktabs,multicol,multirow,array,xspace,amsmath,amssymb,adjustbox}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[authoryear,round]{natbib}
+\bibliographystyle{abbrvnat}
+\renewcommand{\bibsection}{}
+\setbeamertemplate{bibliography item}{}
+\makeatletter
+\AddToHook{begindocument/end}{\def\hyper@natlinkbreak#1#2{\hyper@linkend#1\hyper@linkstart{cite}{cite.#2}}}
+\makeatother
+\input{math_commands}
+
+\definecolor{ink}{HTML}{1C1C1C}
+\definecolor{mute}{HTML}{8B8B87}
+\definecolor{cite}{HTML}{1F5FBF}
+\definecolor{crimson}{HTML}{A51C30}
+% The paper's colorblind-safe palette; JointQT is green in every figure.
+\definecolor{methodOurs}{RGB}{0,158,115}
+\definecolor{oiBlue}{RGB}{0,114,178}
+\definecolor{oiSkyBlue}{RGB}{86,180,233}
+\definecolor{oiOrange}{RGB}{230,159,0}
+\definecolor{oiPurple}{RGB}{204,121,167}
+\definecolor{notered}{RGB}{151,43,31}
+\pgfplotsset{
+  line/strat/.style={black!55, densely dashed, semithick},
+  line/resid/.style={oiPurple, densely dashdotted, semithick, mark=diamond*, mark size=1.7pt, mark options={solid}},
+  line/tonly/.style={oiOrange, densely dotted, semithick, mark=triangle*, mark size=1.7pt, mark options={solid}},
+  line/qonly/.style={oiBlue, dashed, semithick, mark=square*, mark size=1.3pt, mark options={solid}},
+  line/ours/.style={methodOurs, thick, mark=*, mark size=1.6pt},
+}
+\hypersetup{colorlinks=true, citecolor=cite, urlcolor=cite, linkcolor=., pdftitle={JointQT: where to query and what to predict first}}
+\pdfstringdefDisableCommands{\def\translate#1{#1}}  % beamer's \appendix bookmark
+\setbeamercolor{normal text}{fg=ink, bg=white}
+\setbeamercolor{frametitle}{fg=ink, bg=white}
+\setbeamerfont{frametitle}{size=\large}
+\setbeamertemplate{itemize items}{\raisebox{0.15ex}{\color{mute}\scriptsize$\bullet$}}
+\setlength{\leftmargini}{1.1em}
+\newif\ifbackup
+\setbeamertemplate{footline}{\hfill{\scriptsize\color{mute}\ifbackup Backup\else\insertframenumber/\insertmainframenumber\fi}\hspace{1.2em}\vspace{0.7em}}
+
+\providecommand{\uploadmode}{0}
+\graphicspath{{figs/}}
+\newcommand{\key}[1]{{\color{methodOurs}\textbf{\boldmath#1}}}
+% main frames: \src{keys} prints a small grey short-name citation (natbib alias, linked to References); backups use \citep
+\defcitealias{sitzmann2020}{Sitzmann+~20}
+\defcitealias{tancik2020}{Tancik+~20}
+\defcitealias{kodak}{Kodak}
+\defcitealias{agustsson2017}{Agustsson \& Timofte~17}
+\defcitealias{huang2015}{Huang+~15}
+\defcitealias{katharopoulos2018not}{Katharopoulos \& Fleuret~18}
+\defcitealias{zhang2024int}{Zhang+~24}
+\defcitealias{zhang2026nint}{Zhang+~26}
+\defcitealias{kheradmand2024accelerating}{Kheradmand+~24}
+\defcitealias{box1964analysis}{Box \& Cox~64}
+\defcitealias{duan1983smearing}{Duan~83}
+\defcitealias{zhang2025symtrans}{Zhang+~25}
+\defcitealias{damian2024computational}{Damian+~24}
+\defcitealias{cornacchia2025}{Cornacchia+~25}
+\defcitealias{li1991}{Li~91}
+\defcitealias{cook1991comment}{Cook \& Weisberg~91}
+\newcommand{\src}[2][]{{\scriptsize\color{mute}\citetalias[#1]{#2}}}
+\newcommand{\foot}[1]{\par\nointerlineskip\noindent\begin{tikzpicture}[remember picture, overlay]
+  \node[anchor=base west, inner sep=0pt, font=\tiny, text=mute] at ([shift={(0.55cm,0.33cm)}]current page.south west) {#1};
+  \end{tikzpicture}}
+\newcommand{\bkname}[1]{\ifcsname bk@#1\endcsname\csname bk@#1\endcsname\else\PackageError{slides}{unknown backup #1}{}\fi}  % one name per backup: its title and every link to it
+\newcommand{\defbk}[2]{\expandafter\def\csname bk@#1\endcsname{#2}}
+\defbk{bk-qual}{both images, all methods}
+\defbk{bk-channel}{the channel, exactly}
+\defbk{bk-recovery}{strength predicts recovery}
+\defbk{bk-score}{query family, transform, score}
+\defbk{bk-cancel}{why weights cancel a query law}
+\defbk{bk-controller}{one run of the controller}
+\defbk{bk-setup}{setup}
+\defbk{bk-table}{full Table 1}
+\defbk{bk-tests}{paired tests}
+\defbk{bk-ablation}{all ablations}
+\defbk{bk-failure}{where the score misleads}
+\defbk{bk-budget}{budget sweep, both backbones}
+\defbk{bk-cost}{cost of one fit}
+\defbk{bk-scope}{exact, estimated, heuristic}
+\newcommand{\bktitle}[1]{Backup: \bkname{#1}}
+\newcommand{\bk}[1]{\ifnum\uploadmode=0 \hyperlink{#1}{\color{cite}\bktitle{#1}}\fi}
+\newcommand{\back}[2]{\hyperlink{#1}{\color{cite}Back to #2}}
+\newcommand{\figzone}[1]{\par\vspace{0.4em}\noindent\parbox[c][4.0cm][c]{\textwidth}{\centering #1}\par\vspace{0.1em}}  % one grid for every figure frame
+\newcommand{\headline}[1]{{\noindent\small\bfseries #1\par}\vspace{0.5em}}  % backups: the one-line claim
+\newcommand{\figcap}[1]{\par\vspace{0.15em}{\scriptsize\color{mute}#1\par}}
+\newcommand{\tabcap}[1]{\par{\scriptsize\color{mute}#1\par}\vspace{0.4em}}
+\newcommand{\qual}[2]{\begin{minipage}[b]{0.225\textwidth}\centering{\scriptsize #1}\\[2pt]\includegraphics[width=\linewidth]{#2}\end{minipage}}
+\newenvironment{beats}{\small\raggedright\begin{itemize}\setlength{\itemsep}{3pt}}{\end{itemize}}
+\newenvironment{related}{\footnotesize\raggedright\begin{minipage}[t][3.35cm][t]{\linewidth}\begin{itemize}\setlength{\itemsep}{5pt}}{\end{itemize}\end{minipage}}
+
+\begin{document}
+
+\begin{frame}[plain, noframenumbering]
+  \vfill
+  {\LARGE Where to query, and what to predict first?}\\[6pt]
+  {\large\textcolor{methodOurs}{JointQT} for coordinate networks on a query budget}\\[10pt]
+  \textcolor{crimson}{\rule{\textwidth}{0.6pt}}\\[8pt]
+  Juntang Wang $\cdot$ Ciro Zhang\\[2pt]
+  {\scriptsize\color{mute} With Hao Wu (Peking University) $\cdot$ CS 2883R Advanced Topics in Computer Vision $\cdot$ 2 December 2026}
+  \vfill
+\end{frame}
+
+% 1. The problem, shown on the result (0:35)
+\begin{frame}[t,label=s1]{Intro: fit an image from 1.6\% of its pixels}
+  \figzone{%
+    \qual{Ground truth}{qual_kodim23_gt.jpg}\hfill
+    \qual{Uniform}{qual_kodim23_uniform.jpg}\hfill
+    \qual{Stratified}{qual_kodim23_stratified.jpg}\hfill
+    \qual{\textcolor{methodOurs}{\textbf{JointQT} (ours)}}{qual_kodim23_ours.jpg}}
+  \figcap{SIREN \src{sitzmann2020} fits of Kodak 23 \src{kodak}: the same $N = 4{,}096$ queries and 10,000 updates; insets $2\times$.}
+  \begin{beats}
+    \item<1-> A query can cost a sensor reading or a rendered ray, so the budget $N$ is small.
+    \item<2-> Both fixed in advance: \key{where to query} and \key{what to predict} (the raw value).
+  \end{beats}
+  \foot{\bk{bk-qual}}
+\end{frame}
+
+% 2. Prior work moves one control (0:30). First to cut if the talk runs long.
+\begin{frame}[label=s2]{Related work: each method moves one control}
+  \vspace{0.4em}
+  \begin{columns}[t]
+    \begin{column}{0.32\textwidth}
+      {\small\bfseries Where to query ($q$)}\par\vspace{0.5em}
+      \begin{related}
+        \item \textbf{Importance sampling}\\\src{katharopoulos2018not}
+        \item \textbf{Teaching INRs}\\\src{zhang2024int,zhang2026nint}
+        \item \textbf{Soft mining}\\\src{kheradmand2024accelerating}
+      \end{related}
+      {\footnotesize\color{mute}$\rightarrow$ read the full signal, or a loss already computed\par}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      {\small\bfseries What to predict ($T$)}\par\vspace{0.5em}
+      \begin{related}
+        \item \textbf{Power transforms}\\\src{box1964analysis,duan1983smearing}
+        \item \textbf{Symmetric power transform}\\\src{zhang2025symtrans}
+      \end{related}
+      {\footnotesize\color{mute}$\rightarrow$ one fixed map, inverted at prediction\par}
+    \end{column}
+    \begin{column}{0.3\textwidth}
+      {\small\bfseries Single-index theory}\par\vspace{0.5em}
+      \begin{related}
+        \item \textbf{Label transforms}\\\src{damian2024computational}
+        \item \textbf{Input shifts}\\\src{cornacchia2025}
+      \end{related}
+      {\footnotesize\color{mute}$\rightarrow$ one control each, Gaussian inputs\par}
+    \end{column}
+  \end{columns}
+  \vfill
+  \begin{beats}
+    \item \key{Choose both together, paid for from the same query budget?}
+  \end{beats}
+  \vspace{0.8em}
+\end{frame}
+
+% 3. The key insight: a solvable channel (0:45)
+\begin{frame}[t,label=s3]{Why both? Neither control alone gives a linear signal}
+  \figzone{\includegraphics[width=0.95\textwidth]{teaser}}
+  \figcap{$Y = (S+\mu)\,\xi$, with $S, \xi \sim \N(0,1)$ independent; $\mu$: query shift along the hidden direction; $c_1^2 = \operatorname{corr}^2(S, \text{target})$.}
+  \begin{beats}
+    \item<1-> Raw target: no linear trend at any shift; squared alone: only an even one.
+    \item<2-> Shifted \key{and} squared: $c_1^2 = 1/6$ at $|\mu| = \sqrt2$, then decays: \key{select} the pair.
+  \end{beats}
+  \foot{\bk{bk-channel} \quad \bk{bk-recovery}}
+\end{frame}
+
+% 4. The method (0:45)
+\begin{frame}[t,label=s4]{Method: \textcolor{methodOurs}{JointQT}}
+  \figzone{%
+  \begin{tikzpicture}[font=\scriptsize, >={Stealth[length=3.5pt]},
+      box/.style={draw, rounded corners=2pt, align=center, minimum height=10mm, inner sep=2.5pt},
+      pilot/.style={box, fill=oiSkyBlue!18, draw=oiBlue!80!black},
+      ctrl/.style={box, fill=oiOrange!15, draw=oiOrange!70!black},
+      fit/.style={box, fill=methodOurs!12, draw=methodOurs!75!black},
+      eval/.style={box, dashed, fill=gray!8, draw=gray!75},
+      arr/.style={->, semithick},
+      lane/.style={font=\tiny\bfseries, text=mute}]
+    \node[pilot, text width=21mm] (P) {Pilots A, B\\$N/8$ each ${\sim}\,p_0$};
+    \node[ctrl, text width=30mm, right=3.5mm of P] (dir) {Direction $\vv$ from A\\1st + 2nd-order slices};
+    \node[ctrl, text width=23mm, right=3.5mm of dir] (score) {Score $\widehat J$ on B\\signal / variance};
+    \node[ctrl, text width=13mm, right=3.5mm of score] (sel) {Select\\$(q^\star,T^\star)$};
+    \node[fit, text width=21mm, right=3.5mm of sel] (fresh) {Fresh queries\\$3N/4$ ${\sim}\,q^\star$};
+    \node[fit, text width=43mm, anchor=north east] (s1) at ([yshift=-8mm]fresh.south east) {Stage 1: fit $T^\star(\vy)$ under $q^\star$\\pilot weights $q^\star/p_0$};
+    \node[fit, text width=49mm, left=5mm of s1] (s2) {Stage 2: reset head, fit $\vy$ under $p_0$\\fresh weights $p_0/q^\star \le 2$};
+    \node[eval, text width=24mm, left=5mm of s2] (ev) {Evaluate\\full grid, raw RGB};
+    \draw[arr] (P) -- (dir);
+    \draw[arr] (dir) -- (score);
+    \draw[arr] (score) -- (sel);
+    \draw[arr] (sel) -- (fresh);
+    \draw[arr] (fresh.south) -- (fresh.south |- s1.north);
+    \draw[arr] (s1) -- (s2);
+    \draw[arr] (s2) -- (ev);
+    \node[lane, anchor=south west, inner xsep=0pt] at ([yshift=1.5pt]P.north west) {Controller: sees paid pilot labels only};
+    \node[lane, anchor=south west, inner xsep=0pt] at ([yshift=1.5pt]ev.north west) {Learner: one network, 5,000 + 5,000 updates, pilot labels reused};
+  \end{tikzpicture}}
+  \figcap{$q_\delta$: half the mass on $p_0$, half shifted by $\delta$ along $\vv$; $T_a$: a piecewise-linear map of each color channel.}
+  \begin{beats}
+    \item<1-> Pilots find a direction $\vv$, then score each pair $(q, T)$ by signal / variance.
+    \item<2-> Stage 1 is \key{not reweighted to $p_0$}: $\E_q\big[\tfrac{p_0}{q}\,g\big] = \E_{p_0}[g]$ would cancel $q^\star$.
+  \end{beats}
+  \foot{\bk{bk-score} \quad \bk{bk-cancel} \quad \bk{bk-controller}}
+\end{frame}
+
+% 5. Main result (0:45)
+\begin{frame}[t,label=s5]{Experiments: same budget, better fits?}
+  \figzone{%
+    \footnotesize\setlength{\tabcolsep}{6pt}\renewcommand{\arraystretch}{1.0}
+    \begin{tabular}{@{}lccc@{\hspace{16pt}}ccc@{}}
+      \toprule
+      & \multicolumn{3}{c}{SIREN \src{sitzmann2020}} & \multicolumn{3}{c}{Fourier features \src{tancik2020}} \\
+      \cmidrule(r{12pt}){2-4}\cmidrule{5-7}
+      PSNR (dB) & Kodak & DIV2K & Urban100 & Kodak & DIV2K & Urban100 \\
+      \midrule
+      Stratified & 20.69 & 19.96 & 16.46 & 19.66 & 18.91 & 15.44 \\
+      Pilot-residual & 20.83 & 19.87 & 16.71 & 19.58 & 18.72 & \textbf{15.63} \\
+      $T$ only & 20.81 & 20.04 & 16.55 & 19.83 & 19.02 & 15.53 \\
+      $q$ only & 20.93 & 20.15 & 16.63 & 19.79 & 19.08 & 15.41 \\
+      \midrule
+      \color{methodOurs}JointQT & \key{21.26} & \key{20.47} & \key{16.78} & \key{20.12} & \key{19.33} & \color{methodOurs}15.52 \\
+      \bottomrule
+    \end{tabular}}
+  \figcap{224 crops of $512^2$ (Kodak-24, DIV2K-val, Urban100); $N = 4{,}096$, 10,000 updates; mean of images and 5 seeds.}
+  \begin{beats}
+    \item<1-> Over stratified: \key{+0.32--0.57 dB} (SIREN, $p < 0.001$), +0.08--0.46 dB (Fourier).
+    \item<2-> Beats the better single control by 0.15--0.33 dB in 5 of 6 settings.
+  \end{beats}
+  \foot{\bk{bk-setup} \quad \bk{bk-table} \quad \bk{bk-tests}}
+\end{frame}
+
+% 6. Mechanism check (0:40)
+\begin{frame}[t,label=s6]{Experiments (contd.): does it work for the reason we think?}
+  \figzone{%
+    \begin{minipage}[c]{0.46\textwidth}\centering
+      \tabcap{PSNR change from JointQT, SIREN (dB):}
+      \scriptsize\setlength{\tabcolsep}{5pt}
+      \begin{tabular}{@{}lccc@{}}
+        \toprule
+        Change & Kodak & DIV2K & Urban \\
+        \midrule
+        stage 1 $\to$ $p_0$ weights & $-$0.52 & $-$0.49 & $-$0.29 \\
+        $\vv$ $\to$ random direction & $-$0.49 & $-$0.41 & $-$0.28 \\
+        no coverage floor & $-$0.28 & $-$0.41 & $-$0.87 \\
+        \bottomrule
+      \end{tabular}
+    \end{minipage}\hfill
+    \begin{minipage}[c]{0.52\textwidth}\centering
+      \includegraphics[height=3.9cm, trim=0 0 0 112pt, clip]{mechanism}
+    \end{minipage}}
+  \figcap{Left: one change at a time. Right: score $\widehat J$ against the per-image gain over stratified; SIREN, 224 images.}
+  \begin{beats}
+    \item<1-> Reweight stage 1 to $p_0$, which the identity calls inert: \key{back to stratified}.
+    \item<2-> The score ranks per-image gains: Spearman 0.40; gain $> 0$ on 89\% of images.
+  \end{beats}
+  \foot{\bk{bk-ablation} \quad \bk{bk-recovery} \quad \bk{bk-failure}}
+\end{frame}
+
+% 7. Where it helps, where it does not (0:30)
+\begin{frame}[t,label=s7]{Experiments (contd.): when does JointQT help?}
+  \figzone{%
+  \begin{tikzpicture}
+  \begin{groupplot}[group style={group size=3 by 1, horizontal sep=1.0cm},
+    width=0.355\textwidth, height=3.3cm, xmode=log, log basis x=2,
+    xtick={1024,4096,16384}, xticklabels={1024,4096,16384}, xmin=724, xmax=23170,
+    ymin=-0.36, ymax=0.68, ytick={-0.2,0,0.2,0.4,0.6},
+    tick label style={font=\tiny}, label style={font=\scriptsize},
+    title style={font=\scriptsize\bfseries, yshift=-4pt}, grid=major,
+    grid style={gray!10}, xlabel={query budget $N$},
+    legend style={font=\scriptsize, draw=none, fill=none, legend columns=5,
+      /tikz/every even column/.append style={column sep=6pt}}]
+  \nextgroupplot[ylabel={gain over stratified (dB)}, legend to name=budgetlegend, title={Kodak-24}]
+  \addplot[line/strat] coordinates {(724,0) (23170,0)};
+  \addlegendentry{Stratified}
+  \addplot[line/resid] coordinates {(1024,-0.18) (4096,0.14) (16384,0.08)};
+  \addlegendentry{Pilot-residual}
+  \addplot[line/tonly] coordinates {(1024,0.11) (4096,0.12) (16384,0.03)};
+  \addlegendentry{$T$ only}
+  \addplot[line/qonly] coordinates {(1024,-0.04) (4096,0.24) (16384,0.07)};
+  \addlegendentry{$q$ only}
+  \addplot[line/ours] coordinates {(1024,0.25) (4096,0.57) (16384,0.14)};
+  \addlegendentry{JointQT}
+  \nextgroupplot[title={DIV2K-val}]
+  \addplot[line/strat] coordinates {(724,0) (23170,0)};
+  \addplot[line/resid] coordinates {(1024,-0.27) (4096,-0.09) (16384,0.12)};
+  \addplot[line/tonly] coordinates {(1024,0.07) (4096,0.08) (16384,0.05)};
+  \addplot[line/qonly] coordinates {(1024,-0.09) (4096,0.19) (16384,0.09)};
+  \addplot[line/ours] coordinates {(1024,0.21) (4096,0.51) (16384,0.08)};
+  \nextgroupplot[title={Urban100}]
+  \addplot[line/strat] coordinates {(724,0) (23170,0)};
+  \addplot[line/resid] coordinates {(1024,-0.14) (4096,0.25) (16384,0.29)};
+  \addplot[line/tonly] coordinates {(1024,0.09) (4096,0.09) (16384,0.03)};
+  \addplot[line/qonly] coordinates {(1024,-0.09) (4096,0.17) (16384,-0.04)};
+  \addplot[line/ours] coordinates {(1024,0.12) (4096,0.32) (16384,-0.02)};
+  \end{groupplot}
+  \end{tikzpicture}\\[2pt]
+  \ref{budgetlegend}}
+  \figcap{SIREN; PSNR gain over stratified at the same budget. $N = 4{,}096$ is 1.6\% of the pixels.}
+  \begin{beats}
+    \item<1-> The gain peaks at $N = 4{,}096$; at 1,024, pilots of 128 labels estimate $\vv$ poorly.
+    \item<2-> At 16,384, \textcolor{oiPurple}{\textbf{pilot-residual}} wins on Urban100: an error map keeps improving.
+  \end{beats}
+  \foot{\bk{bk-budget} \quad \bk{bk-failure}}
+\end{frame}
+
+% 8. What it means (0:25)
+\begin{frame}[label=s8]{Conclusion: takeaways}
+  \begin{beats}\setlength{\itemsep}{10pt}
+    \item<1-> Where to query and what to predict \key{act together}; alone, each can fail.
+    \item<2-> Weights in every stage cancel $q$ in expectation; one stage must train under it.
+    \item<3-> \key{JointQT}: +0.32--0.57 dB over stratified (SIREN), for 11\% more time.
+  \end{beats}
+  \vspace{1.2em}
+  \uncover<3->{{\footnotesize\color{mute} Next: several shifted components for repeated structure; radiance fields, where each query is a ray.\par}}
+  \foot{\bk{bk-cost} \quad \bk{bk-scope}}
+\end{frame}
+
+\appendix
+{\setbeamertemplate{footline}{}
+\begin{frame}[t, noframenumbering]{References}
+  \nocite{sitzmann2020,tancik2020,kodak,agustsson2017,huang2015,katharopoulos2018not,zhang2024int,zhang2026nint,kheradmand2024accelerating,box1964analysis,duan1983smearing,zhang2025symtrans,damian2024computational,cornacchia2025,li1991,cook1991comment}
+  {\fontsize{5.5}{6.6}\selectfont\setlength{\bibsep}{1.5pt plus 0.3pt}\setlength{\columnsep}{1.2em}
+  \begin{multicols}{2}\bibliography{refs}\end{multicols}}
+\end{frame}}
+
+\ifnum\uploadmode=0
+\backuptrue
+
+\begin{frame}[label=bk-qual]{\bktitle{bk-qual}}
+  \headline{JointQT keeps the stripes around the eye and the tile edges that baselines blur.}
+  {\centering\setlength{\tabcolsep}{1pt}\scriptsize
+  \begin{tabular}{@{}cccccc@{}}
+    & Ground truth & \textcolor{methodOurs}{\textbf{JointQT}} & Pilot-residual & Stratified & Uniform \\
+    \raisebox{0.085\textwidth}{\rotatebox[origin=c]{90}{Kodak-24}} &
+    \includegraphics[width=0.17\textwidth]{qual_kodim23_gt.jpg} &
+    \includegraphics[width=0.17\textwidth]{qual_kodim23_ours.jpg} &
+    \includegraphics[width=0.17\textwidth]{qual_kodim23_residual.jpg} &
+    \includegraphics[width=0.17\textwidth]{qual_kodim23_stratified.jpg} &
+    \includegraphics[width=0.17\textwidth]{qual_kodim23_uniform.jpg} \\
+    \raisebox{0.085\textwidth}{\rotatebox[origin=c]{90}{Urban100}} &
+    \includegraphics[width=0.17\textwidth]{qual_img_081_gt.jpg} &
+    \includegraphics[width=0.17\textwidth]{qual_img_081_ours.jpg} &
+    \includegraphics[width=0.17\textwidth]{qual_img_081_residual.jpg} &
+    \includegraphics[width=0.17\textwidth]{qual_img_081_stratified.jpg} &
+    \includegraphics[width=0.17\textwidth]{qual_img_081_uniform.jpg} \\
+  \end{tabular}\par}
+  \figcap{SIREN, $N = 4{,}096$; insets magnify the boxed region twofold. Top: Kodak image 23. Bottom: Urban100 image 81.}
+  \foot{\back{s1}{frame 1}}
+\end{frame}
+
+\begin{frame}[label=bk-channel]{\bktitle{bk-channel}}
+  \headline{In $Y = (S+\mu)\,\xi$, only a shifted law and a squared target give first-order signal.}
+  {\centering\small\renewcommand{\arraystretch}{1.9}\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}>{\color{mute}}l >{$}l<{$} >{\scriptsize\color{mute}}l@{}}
+    Raw target & \E[SY] = \E[S(S+\mu)]\,\E\xi = 0 & every shift $\mu$\\
+    Squared target & \E[SY^2] = \E[S(S+\mu)^2] = 2\mu & zero at $\mu = 0$\\
+    Strength & c_1^2 = \dfrac{4\mu^2}{\Var(Y^2)} = \dfrac{4\mu^2}{8 + 16\mu^2 + 2\mu^4} & $\E Y^4 = 9 + 18\mu^2 + 3\mu^4$\\
+    Peak & \mu^2 = 2:\quad c_1^2 = 8/48 = 1/6 & decays beyond\\
+    In general & \lambda_k(q) = \big\|\E_q[h_k(S) \mid Y]\big\|_{L^2} = \sup_{T}\, |c_k(q, T)| & $T$ centered, unit variance\\
+  \end{tabular}\par}
+  \vspace{0.3em}{\scriptsize\color{mute} At $\mu = 0$ the symmetry $(S, \xi) \mapsto (-S, -\xi)$ gives $\E[S \mid Y] = 0$: first-moment pilots \citep{li1991} are blind, so the pilot adds second-order slices \citep{cook1991comment}.\par}
+  \foot{\back{s3}{frame 3}}
+\end{frame}
+
+\begin{frame}[label=bk-recovery]{\bktitle{bk-recovery}}
+  \headline{Recovery of the hidden direction follows the exact strength $c_1^2$, not the shift.}
+  {\centering\includegraphics[height=4.6cm, trim=0 134pt 0 0, clip]{mechanism}\par}
+  \figcap{$d = 64$, 200 trials per point, 13 shifts $\mu \in [0, 3]$. Curves: $c_1/\sqrt{c_1^2 + (d-1)/n}$, no fitted constant. Shifts on both sides of $\sqrt2$ with equal $c_1^2$ recover equally; the raw label stays near chance.}
+  \foot{\back{s3}{frame 3} \quad \back{s6}{frame 6}}
+\end{frame}
+
+\begin{frame}[label=bk-score]{\bktitle{bk-score}}
+  \headline{The score prefers a pair only when the pilot can estimate its signal.}
+  \begin{beats}
+    \item Direction: leading eigenvector of $\mM_1/\operatorname{tr}\mM_1 + \mM_2/\operatorname{tr}\mM_2$ on pilot A, 12 label slices \citep{li1991,cook1991comment}.
+    \item Queries: $q_\delta(\vu) = \tfrac12\, p_0(\vu) + \tfrac12\, \N(\vu; \delta\vv, \mI_2)$, 17 shifts $\delta \in [-0.75, 0.75]$; $\delta = 0$ is the base law.
+    \item Transform: $T_a$ piecewise linear per channel, 12 knots at pilot-label quantiles; need not be invertible.
+  \end{beats}
+  \vspace{0.3em}
+  {\centering\small$\displaystyle \widehat J(q, a) = \frac{\widehat m_1^{\top} \widehat m_2}{\operatorname{tr}(\widehat\Sigma)/n_{\mathrm{eff}} + \eta} - \rho\, \|D^2 a\|_2^2$\par}
+  \vspace{0.3em}{\scriptsize\color{mute} $\widehat m_1, \widehat m_2$: two estimates of $\E_q[\psi_q(\vu)\,\widetilde T_a(Y)]$, one per half of pilot B, with $\psi_q$ the degree-1 and degree-2 monomials of $\vu$; their product has no squared-mean bias. The denominator discounts moments the pilot cannot estimate; the last term penalizes rough transforms. $a$: 100 Adam steps per $\delta$; $\delta$ rejected if $n_{\mathrm{eff}}$ is below half of pilot B.\par}
+  \foot{\back{s4}{frame 4}}
+\end{frame}
+
+\begin{frame}[label=bk-cancel]{\bktitle{bk-cancel}}
+  \headline{Weights back to $p_0$ on every example undo the change of law, in expectation.}
+  {\centering\small$\displaystyle \E_{\vu \sim q}\Big[\frac{p_0(\vu)}{q(\vu)}\, g_{\vtheta}(\vu)\Big] = \int p_0(\vu)\, g_{\vtheta}(\vu)\, d\vu = \E_{\vu \sim p_0}\big[g_{\vtheta}(\vu)\big]$\par}
+  \vspace{0.6em}
+  \begin{beats}
+    \item Any per-example gradient: a reweighted $q$ changes only the variance and the coverage of the sample.
+    \item The floor $q \ge \tfrac12 p_0$ bounds the weights by 2: a defensive mixture.
+    \item So stage 1 trains under $q^\star$; stage 2 reweights to $p_0$, the objective that evaluation measures.
+    \item Test: stage 1 with $p_0$ weights loses 0.29--0.52 dB and lands within 0.05 dB of stratified.
+  \end{beats}
+  \foot{\back{s4}{frame 4}}
+\end{frame}
+
+\begin{frame}[label=bk-controller]{\bktitle{bk-controller}}
+  \headline{Pilots, direction, score over the shift $\delta$, transform, then fresh queries from $q^\star$.}
+  {\centering\includegraphics[width=\textwidth]{demo_controller.png}\par}
+  \figcap{Synthetic image from the demo notebook of the supplementary code, chosen as a case where JointQT helps: an illustration, not a benchmark.}
+  \foot{\back{s4}{frame 4}}
+\end{frame}
+
+\begin{frame}[label=bk-setup]{\bktitle{bk-setup}}
+  \headline{Every method spends $N$ queries and gives the fitted network 10,000 updates.}
+  {\footnotesize
+  \begin{itemize}\setlength{\itemsep}{3pt}
+    \item Data: 24 Kodak, 100 DIV2K-val, 100 Urban100 images; one $512^2$ RGB center crop each.
+    \item Settings fixed on DIV2K training images 0001--0009, disjoint from the evaluation images.
+    \item SIREN ($\omega_0 = 30$), Fourier-feature MLP (64 frequencies, scale 4); 3 hidden layers of 128.
+    \item Adam, batch 1,024, lr $10^{-4}$; two-stage methods split the updates evenly; seeds 202--206.
+    \item Pilot-residual: a pilot net ($N/8$ fit, $N/8$ held out, 250 extra updates) finds high-error cells.
+    \item Fixed shift: $q_\delta$ along a random direction, $\delta = 0.75$, raw target, no pilot.
+    \item Tests: paired image-level differences, 95\% bootstrap intervals, Wilcoxon signed-rank.
+  \end{itemize}}
+  \foot{\back{s5}{frame 5}}
+\end{frame}
+
+\begin{frame}[label=bk-table]{\bktitle{bk-table}}
+  \headline{Best PSNR in 5 of 6 settings; pilot-residual leads on Urban100 (Fourier).}
+  {\centering\begin{adjustbox}{max width=\textwidth, max totalheight=5.3cm}\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lccccccccc@{}}
+    \toprule
+    & \multicolumn{3}{c}{Kodak-24} & \multicolumn{3}{c}{DIV2K-val} & \multicolumn{3}{c}{Urban100} \\
+    \cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-10}
+    Method & PSNR$\uparrow$ & SSIM$\uparrow$ & LPIPS$\downarrow$ & PSNR$\uparrow$ & SSIM$\uparrow$ & LPIPS$\downarrow$ & PSNR$\uparrow$ & SSIM$\uparrow$ & LPIPS$\downarrow$ \\
+    \midrule
+    \multicolumn{10}{@{}l}{\textit{SIREN}} \\
+    Uniform & 20.14 & .486 & .614 & 19.11 & .448 & .602 & 15.97 & .335 & .633 \\
+    Stratified & 20.69 & .519 & .602 & 19.96 & .492 & .586 & 16.46 & .371 & .626 \\
+    Pilot-residual & 20.83 & .508 & .605 & 19.87 & .476 & .593 & \second{16.71} & .372 & .629 \\
+    Fixed shift & 20.31 & .497 & .609 & 19.52 & .468 & .594 & 16.02 & .341 & .632 \\
+    $T$ only & 20.81 & \second{.529} & \second{.595} & 20.04 & .498 & \first{.575} & 16.55 & .378 & \second{.622} \\
+    $q$ only & \second{20.93} & .528 & .597 & \second{20.15} & \second{.499} & .584 & 16.63 & \second{.380} & .623 \\
+    JointQT & \first{21.26} & \first{.547} & \first{.588} & \first{20.47} & \first{.514} & \second{.577} & \first{16.78} & \first{.390} & \first{.620} \\
+    \midrule
+    \multicolumn{10}{@{}l}{\textit{Fourier features}} \\
+    Uniform & 18.31 & .371 & .652 & 17.44 & .366 & .639 & 14.21 & .249 & .675 \\
+    Stratified & 19.66 & .418 & .633 & 18.91 & .413 & .617 & 15.44 & .283 & .662 \\
+    Pilot-residual & 19.58 & .408 & .636 & 18.72 & .399 & .622 & \first{15.63} & .284 & .661 \\
+    Fixed shift & 19.07 & .394 & .642 & 18.35 & .391 & .626 & 14.88 & .264 & .669 \\
+    $T$ only & \second{19.83} & \second{.431} & \second{.628} & 19.02 & \second{.422} & \second{.613} & \second{15.53} & \first{.292} & \first{.658} \\
+    $q$ only & 19.79 & .424 & .631 & \second{19.08} & .419 & .614 & 15.41 & .283 & .662 \\
+    JointQT & \first{20.12} & \first{.438} & \first{.625} & \first{19.33} & \first{.428} & \first{.610} & 15.52 & \second{.290} & \second{.659} \\
+    \bottomrule
+  \end{tabular}\end{adjustbox}\par}
+  \figcap{$N = 4{,}096$; mean over images and five seeds (standard deviations across seeds in the paper's Table 1). Top two per column and backbone: \colorbox{tabfirst}{\textbf{1st}} / \colorbox{tabsecond}{2nd}.}
+  \foot{\back{s5}{frame 5}}
+\end{frame}
+
+\begin{frame}[label=bk-tests]{\bktitle{bk-tests}}
+  \headline{Against stratified every gain is positive; the margins are thin on Urban100.}
+  {\centering\begin{adjustbox}{max width=\textwidth, max totalheight=5.3cm}\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lccccccccc@{}}
+    \toprule
+    & \multicolumn{3}{c}{Kodak-24} & \multicolumn{3}{c}{DIV2K-val} & \multicolumn{3}{c}{Urban100} \\
+    \cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-10}
+    JointQT vs. & $\Delta$ & 95\% interval & $p$ & $\Delta$ & 95\% interval & $p$ & $\Delta$ & 95\% interval & $p$ \\
+    \midrule
+    \multicolumn{10}{@{}l}{\textit{SIREN}} \\
+    Uniform & $+$1.12 & [0.89, 1.36] & $<$0.001 & $+$1.36 & [1.24, 1.49] & $<$0.001 & $+$0.81 & [0.69, 0.93] & $<$0.001 \\
+    Stratified & $+$0.57 & [0.44, 0.71] & $<$0.001 & $+$0.51 & [0.44, 0.59] & $<$0.001 & $+$0.32 & [0.23, 0.40] & $<$0.001 \\
+    Pilot-residual & $+$0.43 & [0.24, 0.59] & $<$0.001 & $+$0.60 & [0.50, 0.69] & $<$0.001 & $+$0.07 & [$-$0.01, 0.15] & 0.111$^\dagger$ \\
+    Fixed shift & $+$0.95 & [0.74, 1.16] & $<$0.001 & $+$0.95 & [0.83, 1.08] & $<$0.001 & $+$0.76 & [0.65, 0.86] & $<$0.001 \\
+    $T$ only & $+$0.45 & [0.29, 0.59] & $<$0.001 & $+$0.43 & [0.34, 0.52] & $<$0.001 & $+$0.23 & [0.15, 0.30] & $<$0.001 \\
+    $q$ only & $+$0.33 & [0.15, 0.49] & $<$0.001 & $+$0.32 & [0.25, 0.38] & $<$0.001 & $+$0.15 & [0.07, 0.24] & 0.003 \\
+    \midrule
+    \multicolumn{10}{@{}l}{\textit{Fourier features}} \\
+    Uniform & $+$1.81 & [1.51, 2.12] & $<$0.001 & $+$1.89 & [1.73, 2.06] & $<$0.001 & $+$1.31 & [1.16, 1.46] & $<$0.001 \\
+    Stratified & $+$0.46 & [0.32, 0.59] & $<$0.001 & $+$0.42 & [0.34, 0.49] & $<$0.001 & $+$0.08 & [0.00, 0.16] & 0.042$^\dagger$ \\
+    Pilot-residual & $+$0.54 & [0.35, 0.73] & $<$0.001 & $+$0.61 & [0.49, 0.71] & $<$0.001 & $-$0.11 & [$-$0.20, $-$0.02] & 0.039$^\dagger$ \\
+    Fixed shift & $+$1.05 & [0.84, 1.28] & $<$0.001 & $+$0.98 & [0.86, 1.11] & $<$0.001 & $+$0.64 & [0.53, 0.76] & $<$0.001 \\
+    $T$ only & $+$0.29 & [0.13, 0.48] & 0.001 & $+$0.31 & [0.24, 0.38] & $<$0.001 & $-$0.01 & [$-$0.07, 0.06] & 0.784$^\dagger$ \\
+    $q$ only & $+$0.33 & [0.19, 0.50] & $<$0.001 & $+$0.25 & [0.16, 0.33] & $<$0.001 & $+$0.11 & [0.03, 0.20] & 0.011$^\dagger$ \\
+    \bottomrule
+  \end{tabular}\end{adjustbox}\par}
+  \figcap{PSNR at $N = 4{,}096$, image-level differences with seeds averaged per image. Bootstrap over images; two-sided Wilcoxon signed-rank $p$, unadjusted. $^\dagger$: not significant at 0.05 after Holm's correction over the 36 comparisons.}
+  \foot{\back{s5}{frame 5}}
+\end{frame}
+
+\begin{frame}[label=bk-ablation]{\bktitle{bk-ablation}}
+  \headline{The floor matters most on Urban100; $p_0$ weights in stage 1 undo the gain.}
+  {\centering\scriptsize\setlength{\tabcolsep}{5pt}
+  \begin{tabular}{@{}clcccccc@{}}
+    \toprule
+    & & \multicolumn{3}{c}{PSNR$\uparrow$} & \multicolumn{3}{c}{Edge MSE$\downarrow$ ($\times 10^{-2}$)} \\
+    \cmidrule(lr){3-5}\cmidrule(l){6-8}
+    & Variant & Kodak & DIV2K & Urban & Kodak & DIV2K & Urban \\
+    \midrule
+    \rowcolor{baselineGray} & Full JointQT & 21.26 & 20.47 & 16.78 & 3.27 & 3.49 & 6.21 \\
+    \midrule
+    \multirow{5}{*}{\rotatebox{90}{\scriptsize Remove}} & learned $q$ ($T$ only) & $-$0.45 & $-$0.43 & $-$0.23 & $+$0.21 & $+$0.17 & $+$0.24 \\
+    & learned $T$ ($q$ only) & $-$0.33 & $-$0.32 & $-$0.15 & $+$0.13 & $+$0.12 & $+$0.09 \\
+    & coverage floor ($\epsilon = 0$) & $-$0.28 & $-$0.41 & $-$0.87 & $+$0.11 & $+$0.19 & $+$0.52 \\
+    & variance term & $-$0.14 & $-$0.19 & $-$0.08 & $+$0.04 & $+$0.08 & $+$0.03 \\
+    & second-order pilot & $-$0.11 & $-$0.07 & $-$0.26 & $+$0.03 & $+$0.02 & $+$0.13 \\
+    \midrule
+    \multirow{3}{*}{\rotatebox{90}{\scriptsize Swap}} & $T \to$ rank transform & $-$0.08 & $+$0.04 & $-$0.12 & $+$0.02 & $-$0.03 & $+$0.06 \\
+    & $\vv \to$ random direction & $-$0.49 & $-$0.41 & $-$0.28 & $+$0.19 & $+$0.16 & $+$0.22 \\
+    & stage 1 $\to$ $p_0$ weights & $-$0.52 & $-$0.49 & $-$0.29 & $+$0.22 & $+$0.18 & $+$0.27 \\
+    \bottomrule
+  \end{tabular}\par}
+  \vspace{0.3em}{\scriptsize\color{mute} SIREN, $N = 4{,}096$. Random direction: within 0.05 dB of $T$ only. Output reset alone: less than 0.04 dB. In the paper's settings sweep (Tab.~11), no change other than the floor moves PSNR by more than 0.19 dB.\par}
+  \foot{\back{s6}{frame 6}}
+\end{frame}
+
+\begin{frame}[label=bk-failure]{\bktitle{bk-failure}}
+  \headline{Large score, negative gain: repeated detail that one shift cannot cover.}
+  \begin{columns}[c]
+    \begin{column}{0.44\textwidth}\centering
+      \tabcap{Spearman $\rho$ of $\widehat J$ and the gain; share of images with gain $> 0$.}
+      \scriptsize\setlength{\tabcolsep}{4pt}
+      \begin{tabular}{@{}lccccc@{}}
+        \toprule
+        & & \multicolumn{2}{c}{SIREN} & \multicolumn{2}{c}{Fourier} \\
+        \cmidrule(lr){3-4}\cmidrule(l){5-6}
+        Collection & $n$ & $\rho$ & $>0$ & $\rho$ & $>0$ \\
+        \midrule
+        Kodak-24 & 24 & 0.46 & 96\% & 0.42 & 96\% \\
+        DIV2K-val & 100 & 0.63 & 92\% & 0.55 & 91\% \\
+        Urban100 & 100 & 0.31 & 85\% & 0.18 & 57\% \\
+        \midrule
+        All & 224 & 0.40 & 89\% & 0.24 & 76\% \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.54\textwidth}\centering
+      \begin{tikzpicture}
+      \begin{axis}[width=6.6cm, height=4.9cm, xmode=log, log basis x=2, xmin=10, xmax=110, xtick={10,20,40,80}, xticklabels={10,20,40,80},
+        ymin=-1.7, ymax=1.6, ytick={-1,0,1}, tick label style={font=\tiny}, label style={font=\scriptsize}, grid=major, grid style={gray!10},
+        xlabel={selected score $\widehat J$}, ylabel={PSNR gain (dB)}, title={Urban100, SIREN}, title style={font=\scriptsize\bfseries, yshift=-4pt}]
+      \addplot[gray, densely dashed] coordinates {(10,0) (110,0)};
+      \addplot[only marks, mark=*, mark size=0.9pt, oiPurple, opacity=0.45] coordinates {(60.3,0.40) (32.9,-1.19) (28.5,-0.13) (30.7,0.12) (29.5,0.68) (52.0,0.18) (31.9,-1.38) (62.6,0.52) (48.3,0.03) (22.1,0.05) (67.6,0.74) (25.9,0.49) (93.0,0.52) (75.3,0.45) (29.2,0.37) (32.5,0.29) (50.6,0.94) (65.3,0.54) (45.5,0.17) (44.5,0.30) (26.4,0.05) (32.1,0.16) (32.3,-0.38) (35.1,0.10) (50.1,0.95) (30.3,0.07) (30.7,0.27) (18.7,0.81) (47.6,0.51) (80.4,0.44) (55.7,0.78) (27.0,0.43) (30.2,-0.25) (55.9,0.59) (43.9,0.45) (15.7,0.30) (52.3,0.75) (93.0,0.58) (41.0,0.51) (46.3,0.65) (25.6,0.63) (31.9,-0.13) (34.9,0.70) (25.5,-0.02) (53.6,0.35) (30.4,0.90) (38.9,0.31) (34.0,0.69) (51.9,0.78) (42.6,0.28) (43.8,0.60) (19.8,0.25) (43.3,0.25) (18.0,0.36) (78.7,0.51) (44.0,0.23) (34.5,0.24) (17.2,-0.45) (53.7,0.80) (24.9,0.19) (55.7,0.40) (56.4,0.77) (75.9,0.46) (34.0,0.08) (76.4,1.34) (36.3,-0.10) (50.4,0.47) (33.0,0.28) (26.9,0.44) (30.4,-0.01) (29.5,0.17) (59.2,0.05) (46.3,0.35) (72.1,0.36) (56.9,1.29) (34.7,0.50) (44.0,0.31) (30.3,0.73) (54.7,0.82) (28.0,0.08) (56.0,0.69) (22.5,0.34) (29.0,0.16) (77.9,0.18) (22.5,0.07) (23.7,0.02) (41.6,0.32) (21.7,0.24) (30.0,0.95) (31.3,0.56) (38.5,0.74) (26.5,0.18) (33.5,0.85) (49.1,0.66) (34.8,0.15)};
+      \addplot[only marks, mark=*, mark size=1.6pt, notered] coordinates {(62.4,-0.14) (53.1,-1.54) (48.5,-0.33) (47.3,-0.06) (93.0,-0.18)};
+      \node[font=\tiny, anchor=west, notered] at (axis cs:64.9,-0.14) {094};
+      \node[font=\tiny, anchor=west, notered] at (axis cs:55.2,-1.54) {025};
+      \node[font=\tiny, anchor=west, notered] at (axis cs:50.4,-0.33) {015};
+      \node[font=\tiny, anchor=south west, notered] at (axis cs:47.3,-0.06) {018};
+      \node[font=\tiny, anchor=north, notered] at (axis cs:93.0,-0.18) {036};
+      \end{axis}
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+  \figcap{$N = 4{,}096$. Red: Urban100 images with $\widehat J \ge 38$ and a negative gain, by image index.}
+  \foot{\back{s6}{frame 6} \quad \back{s7}{frame 7}}
+\end{frame}
+
+\begin{frame}[label=bk-budget]{\bktitle{bk-budget}}
+  \headline{With both backbones, the gain peaks at $N = 4{,}096$ on Kodak and DIV2K.}
+  {\centering\begin{adjustbox}{max width=\textwidth, max totalheight=5.3cm}\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lccccccccc@{}}
+    \toprule
+    & \multicolumn{3}{c}{Kodak-24} & \multicolumn{3}{c}{DIV2K-val} & \multicolumn{3}{c}{Urban100} \\
+    \cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-10}
+    JointQT minus & $N = 1024$ & $4096$ & $16384$ & $N = 1024$ & $4096$ & $16384$ & $N = 1024$ & $4096$ & $16384$ \\
+    \midrule
+    \multicolumn{10}{@{}l}{\textit{SIREN}} \\
+    Stratified & $+$0.25 & $+$0.57 & $+$0.14 & $+$0.21 & $+$0.51 & $+$0.08 & $+$0.12 & $+$0.32 & $-$0.02 \\
+    Pilot-residual & $+$0.43 & $+$0.43 & $+$0.06 & $+$0.48 & $+$0.60 & $-$0.04 & $+$0.26 & $+$0.07 & $-$0.31 \\
+    Better single component & $+$0.14 & $+$0.33 & $+$0.07 & $+$0.14 & $+$0.32 & $-$0.01 & $+$0.03 & $+$0.15 & $-$0.05 \\
+    \midrule
+    \multicolumn{10}{@{}l}{\textit{Fourier features}} \\
+    Stratified & $+$0.31 & $+$0.46 & $+$0.17 & $+$0.27 & $+$0.42 & $+$0.15 & $+$0.10 & $+$0.08 & $-$0.04 \\
+    Pilot-residual & $+$0.52 & $+$0.54 & $+$0.12 & $+$0.58 & $+$0.61 & $-$0.02 & $+$0.23 & $-$0.11 & $-$0.38 \\
+    Better single component & $+$0.15 & $+$0.29 & $+$0.09 & $+$0.21 & $+$0.25 & $+$0.03 & $-$0.01 & $-$0.01 & $-$0.05 \\
+    \bottomrule
+  \end{tabular}\end{adjustbox}\par}
+  \figcap{PSNR of JointQT minus the reference, dB. The better single component is the better of $T$ only and $q$ only in each column.}
+  \foot{\back{s7}{frame 7}}
+\end{frame}
+
+\begin{frame}[label=bk-cost]{\bktitle{bk-cost}}
+  \headline{1.19 s more per fit: 0.94 s for pilots and controller, 0.25 s of training.}
+  {\centering\footnotesize\setlength{\tabcolsep}{8pt}
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    Method & Pilot + controller & Training & End-to-end & Overhead \\
+    \midrule
+    Uniform & -- & 10.84 & 10.86 & $+$1.2\% \\
+    Stratified & -- & 10.71 & 10.73 & -- \\
+    Pilot-residual & 0.27 & 10.69 & 10.98 & $+$2.3\% \\
+    Fixed shift & 0.01 & 10.80 & 10.83 & $+$0.9\% \\
+    $T$ only & 0.31 & 10.93 & 11.26 & $+$4.9\% \\
+    $q$ only & 0.58 & 10.77 & 11.37 & $+$6.0\% \\
+    \midrule
+    JointQT & 0.94 & 10.96 & 11.92 & $+$11.1\% \\
+    \bottomrule
+  \end{tabular}\par}
+  \figcap{Seconds per image: SIREN, $N = 4{,}096$, 10,000 updates, one NVIDIA RTX PRO 6000. Overhead against stratified. The controller cost does not grow with the number of updates.}
+  \foot{\back{s8}{frame 8}}
+\end{frame}
+
+\begin{frame}[label=bk-scope]{\bktitle{bk-scope}}
+  \headline{The theory motivates the design; on images, whether it pays is empirical.}
+  \begin{beats}
+    \item \textbf{Exact}: the strength identity, the channel, the cancellation, the weight bound $1/\epsilon$.
+    \item \textbf{Estimated}: $\vv$ and the moments in $\widehat J$; reused pilot labels make stage 2 approximately unbiased.
+    \item \textbf{Heuristic}: $\widehat J$ selects, it does not estimate $\lambda_k$; images are not single-index channels.
+    \item \textbf{Limits}: one shifted component in a 2-D latent; moderate rank correlation; image fitting only.
+    \item \textbf{Next}: multi-component or learned query laws; radiance fields and SDFs, where budgets are tighter.
+  \end{beats}
+  \foot{\back{s8}{frame 8}}
+\end{frame}
+\fi
+
+\end{document}
