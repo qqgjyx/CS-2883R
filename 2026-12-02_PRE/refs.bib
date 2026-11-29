@@ -1,0 +1,909 @@
+%% MANUAL: not Zotero-synced; hand-edits authorised; verified entries only.
+% Bibliography checked against original sources on 16 Nov 2026 (arXiv API, Crossref, PMLR, JMLR,
+% NeurIPS and CVF proceedings, OpenReview, ACL Anthology, RSS proceedings, dataset READMEs).
+% Caveats, per item:
+%   garnelo2018neural: arXiv only; the ICML 2018 workshop venue could not be confirmed.
+%   damian2024computational: COLT version is a one-page extended abstract; cite arXiv 2403.05529
+%     for content (Definition 2.4, generative exponent; Proposition 2.6, label transforms).
+%   chi2023diffusion: RSS 2023 version (7 authors); Push-T was adapted from IBC (Florence et al.),
+%     which is not yet in this file.
+%   cadene2026lerobot: venue taken from the LeRobot README, not checked on OpenReview.
+%   cawley2003efficient, rifkin2007notes: metadata verified, full text not opened; check the
+%     leave-one-out formula before citing it for a specific equation.
+%   higgins2017betavae: verified via ML Anthology (OpenReview was blocked).
+%   caron2021emerging: CVF pages 9650-9660; IEEE Xplore pages differ (9630-9640).
+% Re-audit of the cited entries on 17 Nov 2026 (side agent; Crossref, PMLR, CVF, arXiv):
+%   the eleven note-style misc entries were rewritten as typed entries.
+%   damian2025: arXiv v1 title ("Sharp"); the NeurIPS 2025 version is titled "Tight", pages not yet posted.
+%   gajjar2024: author order follows PMLR; arXiv orders the last two authors differently.
+%   wilcoxon1945: last page 83 and ling2025stochastic article number not confirmed.
+%   kodak: no author or year on the source page.
+% Added on 23 Nov 2026 (Crossref by DOI; Holm via OpenAlex; Kish via Crossref book reviews):
+%   hesterberg1995weighted, owen2000safe, lu2021deepxde, wu2023comprehensive, pizer1987adaptive,
+%   holm1979simple (issue number not confirmed, omitted), kish1965survey.
+%   demsar2006statistical (jmlr.org paper page); spearman1904proof pages and DOI (Crossref gives
+%     first page 72; last page 101 from the journal issue).
+
+@article{oquab2024dinov2,
+  title     = {{DINOv2}: Learning Robust Visual Features without Supervision},
+  author    = {Oquab, Maxime and Darcet, Timoth{\'e}e and Moutakanni, Th{\'e}o and Vo, Huy V. and Szafraniec, Marc and Khalidov, Vasil and Fernandez, Pierre and Haziza, Daniel and Massa, Francisco and El-Nouby, Alaaeldin and Assran, Mido and Ballas, Nicolas and Galuba, Wojciech and Howes, Russell and Huang, Po-Yao and Li, Shang-Wen and Misra, Ishan and Rabbat, Michael and Sharma, Vasu and Synnaeve, Gabriel and Xu, Hu and J{\'e}gou, Herv{\'e} and Mairal, Julien and Labatut, Patrick and Joulin, Armand and Bojanowski, Piotr},
+  journal   = {Transactions on Machine Learning Research},
+  year      = {2024},
+  url       = {https://openreview.net/forum?id=a68SUt6zFt},
+  note      = {arXiv:2304.07193}
+}
+
+@inproceedings{caron2021emerging,
+  title     = {Emerging Properties in Self-Supervised Vision Transformers},
+  author    = {Caron, Mathilde and Touvron, Hugo and Misra, Ishan and J{\'e}gou, Herv{\'e} and Mairal, Julien and Bojanowski, Piotr and Joulin, Armand},
+  booktitle = {Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV)},
+  pages     = {9650--9660},
+  year      = {2021}
+}
+
+@inproceedings{he2016deep,
+  title     = {Deep Residual Learning for Image Recognition},
+  author    = {He, Kaiming and Zhang, Xiangyu and Ren, Shaoqing and Sun, Jian},
+  booktitle = {Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)},
+  pages     = {770--778},
+  year      = {2016}
+}
+
+@inproceedings{radford2021learning,
+  title     = {Learning Transferable Visual Models From Natural Language Supervision},
+  author    = {Radford, Alec and Kim, Jong Wook and Hallacy, Chris and Ramesh, Aditya and Goh, Gabriel and Agarwal, Sandhini and Sastry, Girish and Askell, Amanda and Mishkin, Pamela and Clark, Jack and Krueger, Gretchen and Sutskever, Ilya},
+  booktitle = {Proceedings of the 38th International Conference on Machine Learning},
+  series    = {PMLR},
+  volume    = {139},
+  pages     = {8748--8763},
+  year      = {2021}
+}
+
+@techreport{settles2009active,
+  title       = {Active Learning Literature Survey},
+  author      = {Settles, Burr},
+  institution = {University of Wisconsin-Madison Department of Computer Sciences},
+  type        = {Computer Sciences Technical Report},
+  number      = {1648},
+  year        = {2009}
+}
+
+@inproceedings{sener2018active,
+  title     = {Active Learning for Convolutional Neural Networks: A Core-Set Approach},
+  author    = {Sener, Ozan and Savarese, Silvio},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2018}
+}
+
+@inproceedings{ash2020deep,
+  title     = {Deep Batch Active Learning by Diverse, Uncertain Gradient Lower Bounds},
+  author    = {Ash, Jordan T. and Zhang, Chicheng and Krishnamurthy, Akshay and Langford, John and Agarwal, Alekh},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2020}
+}
+
+@inproceedings{hacohen2022active,
+  title     = {Active Learning on a Budget: Opposite Strategies Suit High and Low Budgets},
+  author    = {Hacohen, Guy and Dekel, Avihu and Weinshall, Daphna},
+  booktitle = {Proceedings of the 39th International Conference on Machine Learning},
+  series    = {PMLR},
+  volume    = {162},
+  pages     = {8175--8195},
+  year      = {2022}
+}
+
+@inproceedings{yehuda2022active,
+  title     = {Active Learning Through a Covering Lens},
+  author    = {Yehuda, Ofer and Dekel, Avihu and Hacohen, Guy and Weinshall, Daphna},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {35},
+  pages     = {22354--22367},
+  year      = {2022}
+}
+
+@inproceedings{konyushkova2017learning,
+  title     = {Learning Active Learning from Data},
+  author    = {Konyushkova, Ksenia and Sznitman, Raphael and Fua, Pascal},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {30},
+  year      = {2017}
+}
+
+@inproceedings{fang2017learning,
+  title     = {Learning how to Active Learn: A Deep Reinforcement Learning Approach},
+  author    = {Fang, Meng and Li, Yuan and Cohn, Trevor},
+  booktitle = {Proceedings of the 2017 Conference on Empirical Methods in Natural Language Processing},
+  pages     = {595--605},
+  year      = {2017}
+}
+
+@inproceedings{bachman2017learning,
+  title     = {Learning Algorithms for Active Learning},
+  author    = {Bachman, Philip and Sordoni, Alessandro and Trischler, Adam},
+  booktitle = {Proceedings of the 34th International Conference on Machine Learning},
+  series    = {PMLR},
+  volume    = {70},
+  pages     = {301--310},
+  year      = {2017}
+}
+
+@inproceedings{hsu2015active,
+  title     = {Active Learning by Learning},
+  author    = {Hsu, Wei-Ning and Lin, Hsuan-Tien},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  volume    = {29},
+  number    = {1},
+  year      = {2015}
+}
+
+@article{wu2019active,
+  title     = {Active learning for regression using greedy sampling},
+  author    = {Wu, Dongrui and Lin, Chin-Teng and Huang, Jian},
+  journal   = {Information Sciences},
+  volume    = {474},
+  pages     = {90--105},
+  year      = {2019}
+}
+
+@inproceedings{zaheer2017deep,
+  title     = {Deep Sets},
+  author    = {Zaheer, Manzil and Kottur, Satwik and Ravanbakhsh, Siamak and Poczos, Barnabas and Salakhutdinov, Russ R and Smola, Alexander},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {30},
+  year      = {2017}
+}
+
+@inproceedings{lee2019set,
+  title     = {Set Transformer: A Framework for Attention-based Permutation-Invariant Neural Networks},
+  author    = {Lee, Juho and Lee, Yoonho and Kim, Jungtaek and Kosiorek, Adam and Choi, Seungjin and Teh, Yee Whye},
+  booktitle = {Proceedings of the 36th International Conference on Machine Learning},
+  series    = {PMLR},
+  volume    = {97},
+  pages     = {3744--3753},
+  year      = {2019}
+}
+
+@misc{garnelo2018neural,
+  title         = {Neural Processes},
+  author        = {Garnelo, Marta and Schwarz, Jonathan and Rosenbaum, Dan and Viola, Fabio and Rezende, Danilo J. and Eslami, S. M. Ali and Teh, Yee Whye},
+  year          = {2018},
+  eprint        = {1807.01622},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{garnelo2018conditional,
+  title     = {Conditional Neural Processes},
+  author    = {Garnelo, Marta and Rosenbaum, Dan and Maddison, Christopher and Ramalho, Tiago and Saxton, David and Shanahan, Murray and Teh, Yee Whye and Rezende, Danilo and Eslami, S. M. Ali},
+  booktitle = {Proceedings of the 35th International Conference on Machine Learning},
+  series    = {PMLR},
+  volume    = {80},
+  pages     = {1704--1713},
+  year      = {2018}
+}
+
+@inproceedings{hollmann2023tabpfn,
+  title     = {{TabPFN}: A Transformer That Solves Small Tabular Classification Problems in a Second},
+  author    = {Hollmann, Noah and M{\"u}ller, Samuel and Eggensperger, Katharina and Hutter, Frank},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2023}
+}
+
+@inproceedings{gulrajani2021search,
+  title     = {In Search of Lost Domain Generalization},
+  author    = {Gulrajani, Ishaan and Lopez-Paz, David},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2021}
+}
+
+@incollection{rice1976algorithm,
+  title     = {The Algorithm Selection Problem},
+  author    = {Rice, John R.},
+  booktitle = {Advances in Computers},
+  volume    = {15},
+  pages     = {65--118},
+  publisher = {Elsevier},
+  year      = {1976}
+}
+
+@article{benarous2021online,
+  author  = {Ben Arous, Gerard and Gheissari, Reza and Jagannath, Aukosh},
+  title   = {Online stochastic gradient descent on non-convex losses from high-dimensional inference},
+  journal = {Journal of Machine Learning Research},
+  year    = {2021},
+  volume  = {22},
+  number  = {106},
+  pages   = {1--51}
+}
+
+@inproceedings{damian2024computational,
+  author    = {Damian, Alex and Pillaud-Vivien, Loucas and Lee, Jason and Bruna, Joan},
+  title     = {Computational-Statistical Gaps in {G}aussian Single-Index Models (Extended Abstract)},
+  booktitle = {Proceedings of the Thirty Seventh Conference on Learning Theory},
+  series    = {PMLR},
+  volume    = {247},
+  pages     = {1262},
+  year      = {2024},
+  note      = {Full version arXiv:2403.05529}
+}
+
+@inproceedings{damian2023smoothing,
+  author    = {Damian, Alex and Nichani, Eshaan and Ge, Rong and Lee, Jason D},
+  title     = {Smoothing the Landscape Boosts the Signal for {SGD}: Optimal Sample Complexity for Learning Single Index Models},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {36},
+  pages     = {752--784},
+  year      = {2023}
+}
+
+@inproceedings{dandi2024benefits,
+  author    = {Dandi, Yatin and Troiani, Emanuele and Arnaboldi, Luca and Pesce, Luca and Zdeborov{\'a}, Lenka and Krzakala, Florent},
+  title     = {The Benefits of Reusing Batches for Gradient Descent in Two-Layer Networks: Breaking the Curse of Information and Leap Exponents},
+  booktitle = {International Conference on Machine Learning},
+  pages     = {9991--10016},
+  year      = {2024}
+}
+
+@article{ma2015statistical,
+  author  = {Ma, Ping and Mahoney, Michael W. and Yu, Bin},
+  title   = {A Statistical Perspective on Algorithmic Leveraging},
+  journal = {Journal of Machine Learning Research},
+  year    = {2015},
+  volume  = {16},
+  number  = {27},
+  pages   = {861--911}
+}
+
+@article{shimodaira2000improving,
+  author  = {Shimodaira, Hidetoshi},
+  title   = {Improving predictive inference under covariate shift by weighting the log-likelihood function},
+  journal = {Journal of Statistical Planning and Inference},
+  year    = {2000},
+  volume  = {90},
+  number  = {2},
+  pages   = {227--244}
+}
+
+@article{box1964analysis,
+  author  = {Box, G. E. P. and Cox, D. R.},
+  title   = {An Analysis of Transformations},
+  journal = {Journal of the Royal Statistical Society: Series B (Methodological)},
+  year    = {1964},
+  volume  = {26},
+  number  = {2},
+  pages   = {211--243}
+}
+
+@article{duan1983smearing,
+  author  = {Duan, Naihua},
+  title   = {Smearing Estimate: A Nonparametric Retransformation Method},
+  journal = {Journal of the American Statistical Association},
+  year    = {1983},
+  volume  = {78},
+  number  = {383},
+  pages   = {605--610}
+}
+
+@inproceedings{yang2021delving,
+  author    = {Yang, Yuzhe and Zha, Kaiwen and Chen, Yingcong and Wang, Hao and Katabi, Dina},
+  title     = {Delving into Deep Imbalanced Regression},
+  booktitle = {Proceedings of the 38th International Conference on Machine Learning},
+  series    = {PMLR},
+  volume    = {139},
+  pages     = {11842--11851},
+  year      = {2021}
+}
+
+@article{golub1979generalized,
+  author  = {Golub, Gene H. and Heath, Michael and Wahba, Grace},
+  title   = {Generalized Cross-Validation as a Method for Choosing a Good Ridge Parameter},
+  journal = {Technometrics},
+  year    = {1979},
+  volume  = {21},
+  number  = {2},
+  pages   = {215--223}
+}
+
+@article{efron1979bootstrap,
+  author  = {Efron, B.},
+  title   = {Bootstrap Methods: Another Look at the Jackknife},
+  journal = {The Annals of Statistics},
+  year    = {1979},
+  volume  = {7},
+  number  = {1},
+  pages   = {1--26}
+}
+
+@inproceedings{zhang2017age,
+  author    = {Zhang, Zhifei and Song, Yang and Qi, Hairong},
+  title     = {Age Progression/Regression by Conditional Adversarial Autoencoder},
+  booktitle = {Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)},
+  pages     = {4352--4360},
+  year      = {2017}
+}
+
+@misc{matthey2017dsprites,
+  author       = {Matthey, Loic and Higgins, Irina and Hassabis, Demis and Lerchner, Alexander},
+  title        = {dSprites: Disentanglement testing Sprites dataset},
+  howpublished = {https://github.com/deepmind/dsprites-dataset/},
+  year         = {2017}
+}
+
+@inproceedings{higgins2017betavae,
+  author    = {Higgins, Irina and Matthey, Lo{\"\i}c and Pal, Arka and Burgess, Christopher P. and Glorot, Xavier and Botvinick, Matthew M. and Mohamed, Shakir and Lerchner, Alexander},
+  title     = {beta-{VAE}: Learning Basic Visual Concepts with a Constrained Variational Framework},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2017}
+}
+
+@inproceedings{lecun2004learning,
+  author    = {LeCun, Yann and Huang, Fu Jie and Bottou, L{\'e}on},
+  title     = {Learning methods for generic object recognition with invariance to pose and lighting},
+  booktitle = {Proceedings of the IEEE Computer Society Conference on Computer Vision and Pattern Recognition (CVPR)},
+  volume    = {2},
+  pages     = {97--104},
+  year      = {2004}
+}
+
+@inproceedings{chi2023diffusion,
+  author    = {Chi, Cheng and Feng, Siyuan and Du, Yilun and Xu, Zhenjia and Cousineau, Eric and Burchfiel, Benjamin and Song, Shuran},
+  title     = {Diffusion Policy: Visuomotor Policy Learning via Action Diffusion},
+  booktitle = {Robotics: Science and Systems XIX},
+  year      = {2023}
+}
+
+@misc{cadene2024lerobot,
+  author       = {Cadene, Remi and Alibert, Simon and Soare, Alexander and Gallouedec, Quentin and Zouitine, Adil and Palma, Steven and Kooijmans, Pepijn and Aractingi, Michel and Shukor, Mustafa and Aubakirova, Dana and Russi, Martino and Capuano, Francesco and Pascal, Caroline and Choghari, Jade and Meftah, Khalil and Ellerbach, Maxime and Moss, Jess and Wolf, Thomas},
+  title        = {LeRobot: State-of-the-art Machine Learning for Real-World Robotics in Pytorch},
+  howpublished = {\url{https://github.com/huggingface/lerobot}},
+  year         = {2024}
+}
+
+@techreport{gelman2013garden,
+  author      = {Gelman, Andrew and Loken, Eric},
+  title       = {The garden of forking paths: Why multiple comparisons can be a problem, even when there is no ``fishing expedition'' or ``p-hacking'' and the research hypothesis was posited ahead of time},
+  institution = {Department of Statistics, Columbia University},
+  year        = {2013}
+}
+
+@article{cawley2003efficient,
+  author  = {Cawley, Gavin C. and Talbot, Nicola L. C.},
+  title   = {Efficient leave-one-out cross-validation of kernel {F}isher discriminant classifiers},
+  journal = {Pattern Recognition},
+  year    = {2003},
+  volume  = {36},
+  number  = {11},
+  pages   = {2585--2592}
+}
+
+@inproceedings{cornacchia2025,
+  author    = {Cornacchia, Elisabetta and Mikulincer, Dan and Mossel, Elchanan},
+  title     = {Low-dimensional Functions are Efficiently Learnable under Randomly Biased Distributions},
+  booktitle = {Conference on Learning Theory},
+  series    = {PMLR},
+  volume    = {291},
+  pages     = {1331--1365},
+  year      = {2025}
+}
+
+@misc{damian2025,
+  author        = {Damian, Alex and Lee, Jason D. and Bruna, Joan},
+  title         = {The Generative Leap: Sharp Sample Complexity for Efficiently Learning {G}aussian Multi-Index Models},
+  year          = {2025},
+  eprint        = {2506.05500},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.LG},
+  howpublished  = {arXiv:2506.05500}
+}
+
+@article{li1991,
+  author  = {Li, Ker-Chau},
+  title   = {Sliced Inverse Regression for Dimension Reduction},
+  journal = {Journal of the American Statistical Association},
+  volume  = {86},
+  number  = {414},
+  pages   = {316--327},
+  year    = {1991}
+}
+
+@inproceedings{gajjar2024,
+  author    = {Gajjar, Aarshvi and Tai, Wai Ming and Xu, Xingyu and Hegde, Chinmay and Musco, Christopher and Li, Yi},
+  title     = {Agnostic Active Learning of Single Index Models with Linear Sample Complexity},
+  booktitle = {Conference on Learning Theory},
+  series    = {PMLR},
+  volume    = {247},
+  pages     = {1715--1754},
+  year      = {2024}
+}
+
+@inproceedings{tancik2020,
+  author    = {Tancik, Matthew and Srinivasan, Pratul P. and Mildenhall, Ben and Fridovich-Keil, Sara and Raghavan, Nithin and Singhal, Utkarsh and Ramamoorthi, Ravi and Barron, Jonathan T. and Ng, Ren},
+  title     = {{F}ourier Features Let Networks Learn High Frequency Functions in Low Dimensional Domains},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {33},
+  pages     = {7537--7547},
+  year      = {2020}
+}
+
+@inproceedings{sitzmann2020,
+  author    = {Sitzmann, Vincent and Martel, Julien N. P. and Bergman, Alexander W. and Lindell, David B. and Wetzstein, Gordon},
+  title     = {Implicit Neural Representations with Periodic Activation Functions},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {33},
+  pages     = {7462--7473},
+  year      = {2020}
+}
+
+@misc{kodak,
+  author       = {{Kodak}},
+  title        = {Kodak Lossless True Color Image Suite},
+  howpublished = {\url{https://r0k.us/graphics/kodak/}},
+  note         = {Accessed November 2026}
+}
+
+@inproceedings{agustsson2017,
+  author    = {Agustsson, Eirikur and Timofte, Radu},
+  title     = {{NTIRE} 2017 Challenge on Single Image Super-Resolution: Dataset and Study},
+  booktitle = {IEEE Conference on Computer Vision and Pattern Recognition Workshops},
+  pages     = {1122--1131},
+  year      = {2017}
+}
+
+@inproceedings{huang2015,
+  author    = {Huang, Jia-Bin and Singh, Abhishek and Ahuja, Narendra},
+  title     = {Single Image Super-Resolution from Transformed Self-Exemplars},
+  booktitle = {IEEE Conference on Computer Vision and Pattern Recognition},
+  pages     = {5197--5206},
+  year      = {2015}
+}
+
+@article{wang2004,
+  author  = {Wang, Zhou and Bovik, Alan C. and Sheikh, Hamid R. and Simoncelli, Eero P.},
+  title   = {Image Quality Assessment: From Error Visibility to Structural Similarity},
+  journal = {IEEE Transactions on Image Processing},
+  volume  = {13},
+  number  = {4},
+  pages   = {600--612},
+  year    = {2004}
+}
+
+@inproceedings{zhang2018,
+  author    = {Zhang, Richard and Isola, Phillip and Efros, Alexei A. and Shechtman, Eli and Wang, Oliver},
+  title     = {The Unreasonable Effectiveness of Deep Features as a Perceptual Metric},
+  booktitle = {IEEE/CVF Conference on Computer Vision and Pattern Recognition},
+  pages     = {586--595},
+  year      = {2018}
+}
+
+% Added 17 Nov 2026; fields copied from PMLR citation metadata, the AAAI 2025 project page BibTeX and the NVIDIA project page BibTeX.
+@inproceedings{zhang2024int,
+  author    = {Zhang, Chen and Luo, Steven Tin Sui and Li, Jason Chun Lok and Wu, Yik Chung and Wong, Ngai},
+  title     = {Nonparametric Teaching of Implicit Neural Representations},
+  booktitle = {International Conference on Machine Learning},
+  series    = {PMLR},
+  volume    = {235},
+  pages     = {59435--59458},
+  year      = {2024}
+}
+
+@inproceedings{zhang2025symtrans,
+  author    = {Zhang, Weixiang and Xie, Shuzhao and Ren, Chengwei and Ge, Shijia and Wang, Mingzi and Wang, Zhi},
+  title     = {Enhancing Implicit Neural Representations via Symmetric Power Transformation},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  volume    = {39},
+  number    = {10},
+  pages     = {10157--10165},
+  year      = {2025}
+}
+
+@article{ling2025stochastic,
+  author  = {Ling, Selena and Nimier-David, Merlin and Jacobson, Alec and Sharp, Nicholas},
+  title   = {Stochastic Preconditioning for Neural Field Optimization},
+  journal = {ACM Transactions on Graphics},
+  volume  = {44},
+  number  = {4},
+  pages   = {1--10},
+  year    = {2025}
+}
+
+% Added 17 Nov 2026; titles and authors from the arXiv API, venues from arXiv journal references and Crossref.
+@inproceedings{mildenhall2020nerf,
+  author    = {Mildenhall, Ben and Srinivasan, Pratul P. and Tancik, Matthew and Barron, Jonathan T. and Ramamoorthi, Ravi and Ng, Ren},
+  title     = {{NeRF}: Representing Scenes as Neural Radiance Fields for View Synthesis},
+  booktitle = {European Conference on Computer Vision},
+  year      = {2020},
+  pages     = {405--421}
+}
+
+@article{mueller2022instant,
+  author  = {M{\"u}ller, Thomas and Evans, Alex and Schied, Christoph and Keller, Alexander},
+  title   = {Instant Neural Graphics Primitives with a Multiresolution Hash Encoding},
+  journal = {ACM Transactions on Graphics},
+  volume  = {41},
+  number  = {4},
+  pages   = {1--15},
+  year    = {2022}
+}
+
+@inproceedings{rahaman2019spectral,
+  author    = {Rahaman, Nasim and Baratin, Aristide and Arpit, Devansh and Draxler, Felix and Lin, Min and Hamprecht, Fred A. and Bengio, Yoshua and Courville, Aaron},
+  title     = {On the Spectral Bias of Neural Networks},
+  booktitle = {International Conference on Machine Learning},
+  year      = {2019},
+  pages     = {5301--5310}
+}
+
+@inproceedings{park2019deepsdf,
+  author    = {Park, Jeong Joon and Florence, Peter and Straub, Julian and Newcombe, Richard and Lovegrove, Steven},
+  title     = {{DeepSDF}: Learning Continuous Signed Distance Functions for Shape Representation},
+  booktitle = {IEEE/CVF Conference on Computer Vision and Pattern Recognition},
+  year      = {2019},
+  pages     = {165--174}
+}
+
+@inproceedings{katharopoulos2018not,
+  author    = {Katharopoulos, Angelos and Fleuret, Fran{\c{c}}ois},
+  title     = {Not All Samples Are Created Equal: Deep Learning with Importance Sampling},
+  booktitle = {International Conference on Machine Learning},
+  year      = {2018},
+  pages     = {2525--2534}
+}
+
+@article{cook1991comment,
+  author  = {Cook, R. Dennis and Weisberg, Sanford},
+  title   = {Sliced Inverse Regression for Dimension Reduction: Comment},
+  journal = {Journal of the American Statistical Association},
+  volume  = {86},
+  number  = {414},
+  pages   = {328--332},
+  year    = {1991}
+}
+
+@article{wilcoxon1945,
+  author  = {Wilcoxon, Frank},
+  title   = {Individual Comparisons by Ranking Methods},
+  journal = {Biometrics Bulletin},
+  volume  = {1},
+  number  = {6},
+  pages   = {80--83},
+  year    = {1945}
+}
+
+% Added 17 Nov 2026; title, authors and venue comment from the arXiv API (2511.15487).
+@inproceedings{zhang2026nint,
+  author    = {Zhang, Chen and Zuo, Wei and Cheng, Bingyang and Wang, Yikun and Kou, Wei-Bin and Wu, Yik Chung and Wong, Ngai},
+  title     = {{NTK}-Guided Implicit Neural Teaching},
+  booktitle = {IEEE/CVF Conference on Computer Vision and Pattern Recognition},
+  pages     = {17248--17258},
+  year      = {2026}
+}
+
+% Added 17 Nov 2026; each entry verified by a side agent against arXiv, Crossref, PMLR or OpenReview (report: bib_new.md). Caveats: spearman1904proof end page unconfirmed; arnaboldi2024repetita, dupont2021coin and loshchilov2016online have no archival venue.
+@inproceedings{kingma2015adam,
+  author    = {Kingma, Diederik P. and Ba, Jimmy},
+  title     = {Adam: A Method for Stochastic Optimization},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2015}
+}
+
+@inproceedings{simonyan2015very,
+  author    = {Simonyan, Karen and Zisserman, Andrew},
+  title     = {Very Deep Convolutional Networks for Large-Scale Image Recognition},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2015}
+}
+
+@inproceedings{mescheder2019occupancy,
+  author    = {Mescheder, Lars and Oechsle, Michael and Niemeyer, Michael and Nowozin, Sebastian and Geiger, Andreas},
+  title     = {Occupancy Networks: Learning {3D} Reconstruction in Function Space},
+  booktitle = {IEEE/CVF Conference on Computer Vision and Pattern Recognition},
+  pages     = {4455--4465},
+  year      = {2019}
+}
+
+@article{xie2022neural,
+  author  = {Xie, Yiheng and Takikawa, Towaki and Saito, Shunsuke and Litany, Or and Yan, Shiqin and Khan, Numair and Tombari, Federico and Tompkin, James and Sitzmann, Vincent and Sridhar, Srinath},
+  title   = {Neural Fields in Visual Computing and Beyond},
+  journal = {Computer Graphics Forum},
+  volume  = {41},
+  number  = {2},
+  pages   = {641--676},
+  year    = {2022}
+}
+
+@misc{dupont2021coin,
+  author        = {Dupont, Emilien and Goli{\'n}ski, Adam and Alizadeh, Milad and Teh, Yee Whye and Doucet, Arnaud},
+  title         = {{COIN}: {COmpression} with Implicit Neural representations},
+  year          = {2021},
+  eprint        = {2103.03123},
+  archivePrefix = {arXiv},
+  note          = {Neural Compression Workshop at ICLR 2021},
+  howpublished  = {arXiv:2103.03123}
+}
+
+@inproceedings{chen2021learning,
+  author    = {Chen, Yinbo and Liu, Sifei and Wang, Xiaolong},
+  title     = {Learning Continuous Image Representation with Local Implicit Image Function},
+  booktitle = {IEEE/CVF Conference on Computer Vision and Pattern Recognition},
+  pages     = {8624--8634},
+  year      = {2021}
+}
+
+@inproceedings{saragadam2023wire,
+  author    = {Saragadam, Vishwanath and LeJeune, Daniel and Tan, Jasper and Balakrishnan, Guha and Veeraraghavan, Ashok and Baraniuk, Richard G.},
+  title     = {{WIRE}: Wavelet Implicit Neural Representations},
+  booktitle = {IEEE/CVF Conference on Computer Vision and Pattern Recognition},
+  pages     = {18507--18516},
+  year      = {2023}
+}
+
+@inproceedings{ramasinghe2022beyond,
+  author    = {Ramasinghe, Sameera and Lucey, Simon},
+  title     = {Beyond Periodicity: Towards a Unifying Framework for Activations in Coordinate-{MLPs}},
+  booktitle = {European Conference on Computer Vision},
+  pages     = {142--158},
+  year      = {2022}
+}
+
+@inproceedings{lindell2022bacon,
+  author    = {Lindell, David B. and Van Veen, Dave and Park, Jeong Joon and Wetzstein, Gordon},
+  title     = {{BACON}: Band-limited Coordinate Networks for Multiscale Scene Representation},
+  booktitle = {IEEE/CVF Conference on Computer Vision and Pattern Recognition},
+  pages     = {16231--16241},
+  year      = {2022}
+}
+
+@article{martel2021acorn,
+  author  = {Martel, Julien N. P. and Lindell, David B. and Lin, Connor Z. and Chan, Eric R. and Monteiro, Marco and Wetzstein, Gordon},
+  title   = {{ACORN}: Adaptive Coordinate Networks for Neural Scene Representation},
+  journal = {ACM Transactions on Graphics},
+  volume  = {40},
+  number  = {4},
+  pages   = {1--13},
+  year    = {2021}
+}
+
+@inproceedings{fathony2021multiplicative,
+  author    = {Fathony, Rizal and Sahu, Anit Kumar and Willmott, Devin and Kolter, J. Zico},
+  title     = {Multiplicative Filter Networks},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2021}
+}
+
+@inproceedings{basri2020frequency,
+  author    = {Basri, Ronen and Galun, Meirav and Geifman, Amnon and Jacobs, David and Kasten, Yoni and Kritchman, Shira},
+  title     = {Frequency Bias in Neural Networks for Input of Non-Uniform Density},
+  booktitle = {International Conference on Machine Learning},
+  pages     = {685--694},
+  year      = {2020}
+}
+
+@inproceedings{kheradmand2024accelerating,
+  author    = {Kheradmand, Shakiba and Rebain, Daniel and Sharma, Gopal and Isack, Hossam and Kar, Abhishek and Tagliasacchi, Andrea and Yi, Kwang Moo},
+  title     = {Accelerating Neural Field Training via Soft Mining},
+  booktitle = {IEEE/CVF Conference on Computer Vision and Pattern Recognition},
+  pages     = {20071--20080},
+  year      = {2024}
+}
+
+@inproceedings{zhang2025evos,
+  author    = {Zhang, Weixiang and Xie, Shuzhao and Ren, Chengwei and Xie, Siyi and Tang, Chen and Ge, Shijia and Wang, Mingzi and Wang, Zhi},
+  title     = {{EVOS}: Efficient Implicit Neural Training via {EVOlutionary} Selector},
+  booktitle = {IEEE/CVF Conference on Computer Vision and Pattern Recognition},
+  pages     = {30472--30482},
+  year      = {2025}
+}
+
+@misc{loshchilov2016online,
+  author        = {Loshchilov, Ilya and Hutter, Frank},
+  title         = {Online Batch Selection for Faster Training of Neural Networks},
+  year          = {2016},
+  eprint        = {1511.06343},
+  archivePrefix = {arXiv},
+  note          = {Workshop paper at ICLR 2016},
+  howpublished  = {arXiv:1511.06343}
+}
+
+@inproceedings{zhao2015stochastic,
+  author    = {Zhao, Peilin and Zhang, Tong},
+  title     = {Stochastic Optimization with Importance Sampling for Regularized Loss Minimization},
+  booktitle = {International Conference on Machine Learning},
+  pages     = {1--9},
+  year      = {2015}
+}
+
+@inproceedings{byrd2019what,
+  author    = {Byrd, Jonathon and Lipton, Zachary C.},
+  title     = {What is the Effect of Importance Weighting in Deep Learning?},
+  booktitle = {International Conference on Machine Learning},
+  pages     = {872--881},
+  year      = {2019}
+}
+
+@inproceedings{pan2022activenerf,
+  author    = {Pan, Xuran and Lai, Zihang and Song, Shiji and Huang, Gao},
+  title     = {{ActiveNeRF}: Learning Where to See with Uncertainty Estimation},
+  booktitle = {European Conference on Computer Vision},
+  pages     = {230--246},
+  year      = {2022}
+}
+
+@article{cook1986stochastic,
+  author  = {Cook, Robert L.},
+  title   = {Stochastic Sampling in Computer Graphics},
+  journal = {ACM Transactions on Graphics},
+  volume  = {5},
+  number  = {1},
+  pages   = {51--72},
+  year    = {1986}
+}
+
+@inproceedings{bietti2022learning,
+  author    = {Bietti, Alberto and Bruna, Joan and Sanford, Clayton and Song, Min Jae},
+  title     = {Learning Single-Index Models with Shallow Neural Networks},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {35},
+  pages     = {9768--9783},
+  year      = {2022}
+}
+
+@inproceedings{abbe2023sgd,
+  author    = {Abbe, Emmanuel and Boix-Adsera, Enric and Misiakiewicz, Theodor},
+  title     = {{SGD} Learning on Neural Networks: Leap Complexity and Saddle-to-Saddle Dynamics},
+  booktitle = {Conference on Learning Theory},
+  pages     = {2552--2623},
+  year      = {2023}
+}
+
+@inproceedings{lee2024neural,
+  author    = {Lee, Jason D. and Oko, Kazusato and Suzuki, Taiji and Wu, Denny},
+  title     = {Neural Network Learns Low-Dimensional Polynomials with {SGD} Near the Information-Theoretic Limit},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {37},
+  pages     = {58716--58756},
+  year      = {2024}
+}
+
+@article{mondelli2019fundamental,
+  author  = {Mondelli, Marco and Montanari, Andrea},
+  title   = {Fundamental Limits of Weak Recovery with Applications to Phase Retrieval},
+  journal = {Foundations of Computational Mathematics},
+  volume  = {19},
+  number  = {3},
+  pages   = {703--773},
+  year    = {2019}
+}
+
+@article{li1992principal,
+  author  = {Li, Ker-Chau},
+  title   = {On Principal {Hessian} Directions for Data Visualization and Dimension Reduction: Another Application of {Stein's} Lemma},
+  journal = {Journal of the American Statistical Association},
+  volume  = {87},
+  number  = {420},
+  pages   = {1025--1039},
+  year    = {1992}
+}
+
+@inproceedings{dudeja2018learning,
+  author    = {Dudeja, Rishabh and Hsu, Daniel},
+  title     = {Learning Single-Index Models in {Gaussian} Space},
+  booktitle = {Conference on Learning Theory},
+  pages     = {1887--1930},
+  year      = {2018}
+}
+
+@inproceedings{niemeyer2022regnerf,
+  author    = {Niemeyer, Michael and Barron, Jonathan T. and Mildenhall, Ben and Sajjadi, Mehdi S. M. and Geiger, Andreas and Radwan, Noha},
+  title     = {{RegNeRF}: Regularizing Neural Radiance Fields for View Synthesis from Sparse Inputs},
+  booktitle = {IEEE/CVF Conference on Computer Vision and Pattern Recognition},
+  pages     = {5470--5480},
+  year      = {2022}
+}
+
+@misc{arnaboldi2024repetita,
+  author        = {Arnaboldi, Luca and Dandi, Yatin and Krzakala, Florent and Pesce, Luca and Stephan, Ludovic},
+  title         = {Repetita Iuvant: Data Repetition Allows {SGD} to Learn High-Dimensional Multi-Index Functions},
+  year          = {2024},
+  eprint        = {2405.15459},
+  archivePrefix = {arXiv},
+  howpublished  = {arXiv:2405.15459}
+}
+
+@article{spearman1904proof,
+  author  = {Spearman, C.},
+  title   = {The Proof and Measurement of Association between Two Things},
+  journal = {The American Journal of Psychology},
+  volume  = {15},
+  number  = {1},
+  pages   = {72--101},
+  year    = {1904},
+  doi     = {10.2307/1412159}
+}
+
+@inproceedings{yu2021pixelnerf,
+  author    = {Yu, Alex and Ye, Vickie and Tancik, Matthew and Kanazawa, Angjoo},
+  title     = {{pixelNeRF}: Neural Radiance Fields from One or Few Images},
+  booktitle = {IEEE/CVF Conference on Computer Vision and Pattern Recognition},
+  pages     = {4576--4585},
+  year      = {2021}
+}
+
+@article{hesterberg1995weighted,
+  author  = {Hesterberg, Tim},
+  title   = {Weighted Average Importance Sampling and Defensive Mixture Distributions},
+  journal = {Technometrics},
+  volume  = {37},
+  number  = {2},
+  pages   = {185--194},
+  year    = {1995},
+  doi     = {10.1080/00401706.1995.10484303}
+}
+
+@article{owen2000safe,
+  author  = {Owen, Art and Zhou, Yi},
+  title   = {Safe and Effective Importance Sampling},
+  journal = {Journal of the American Statistical Association},
+  volume  = {95},
+  number  = {449},
+  pages   = {135--143},
+  year    = {2000},
+  doi     = {10.1080/01621459.2000.10473909}
+}
+
+@article{lu2021deepxde,
+  author  = {Lu, Lu and Meng, Xuhui and Mao, Zhiping and Karniadakis, George Em},
+  title   = {{DeepXDE}: A Deep Learning Library for Solving Differential Equations},
+  journal = {SIAM Review},
+  volume  = {63},
+  number  = {1},
+  pages   = {208--228},
+  year    = {2021},
+  doi     = {10.1137/19M1274067}
+}
+
+@article{wu2023comprehensive,
+  author  = {Wu, Chenxi and Zhu, Min and Tan, Qinyang and Kartha, Yadhu and Lu, Lu},
+  title   = {A Comprehensive Study of Non-Adaptive and Residual-Based Adaptive Sampling for Physics-Informed Neural Networks},
+  journal = {Computer Methods in Applied Mechanics and Engineering},
+  volume  = {403},
+  pages   = {115671},
+  year    = {2023},
+  doi     = {10.1016/j.cma.2022.115671}
+}
+
+@article{pizer1987adaptive,
+  author  = {Pizer, Stephen M. and Amburn, E. Philip and Austin, John D. and Cromartie, Robert and Geselowitz, Ari and Greer, Trey and ter Haar Romeny, Bart and Zimmerman, John B. and Zuiderveld, Karel},
+  title   = {Adaptive Histogram Equalization and Its Variations},
+  journal = {Computer Vision, Graphics, and Image Processing},
+  volume  = {39},
+  number  = {3},
+  pages   = {355--368},
+  year    = {1987},
+  doi     = {10.1016/S0734-189X(87)80186-X}
+}
+
+@article{holm1979simple,
+  author  = {Holm, Sture},
+  title   = {A Simple Sequentially Rejective Multiple Test Procedure},
+  journal = {Scandinavian Journal of Statistics},
+  volume  = {6},
+  pages   = {65--70},
+  year    = {1979}
+}
+
+@book{kish1965survey,
+  author    = {Kish, Leslie},
+  title     = {Survey Sampling},
+  publisher = {John Wiley \& Sons},
+  address   = {New York},
+  year      = {1965}
+}
+
+@article{demsar2006statistical,
+  author  = {Dem{\v{s}}ar, Janez},
+  title   = {Statistical Comparisons of Classifiers over Multiple Data Sets},
+  journal = {Journal of Machine Learning Research},
+  volume  = {7},
+  number  = {1},
+  pages   = {1--30},
+  year    = {2006}
+}

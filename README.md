@@ -147,6 +147,9 @@ doc/                      course documents
 2026-11-18_PRE/         submodule: qqgjyx/overleaf_CS-2883R-pre (private), synced with Overleaf
   main.tex, refs.bib     the slides (Beamer, moloch); build with latexmk -pdf
   figs/                  the authors' figures from the arXiv source, named by figure number
+2026-12-02_PRE/         final project talk (5 min, 2 Dec), Beamer moloch; build with latexmk -pdf
+  main.tex, main.pdf     the slides; main_upload.pdf has no overlays and no backups
+  figs/, refs.bib, math_commands.tex   copied from the project paper
 ```
 
 The deck is **one HTML file** published as an Artifact and updated in place at the same URL.
