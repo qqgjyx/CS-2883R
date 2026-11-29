@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS2883R Quiz 4 Drill</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column, same system as the earlier quiz drills: sticky toolbar (score + paper filter), foldable cheat sheets, then question cards. Diagram and code questions put their figure inside the card in its own horizontal scroller. */
+:root {
+  --bg: #F2F4F7;
+  --surface: #FFFFFF;
+  --fg: #161B24;
+  --muted: #5A6375;
+  --line: #D9DEE7;
+  --accent: #2741C2;
+  --accent-soft: #E6EAFB;
+  --good: #1B7348;
+  --good-soft: #E3F3EA;
+  --bad: #B3261E;
+  --bad-soft: #FBE6E4;
+  --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0E1117; --surface: #161A22; --fg: #E5E9F1; --muted: #98A1B3; --line: #2A303C;
+    --accent: #8FA3FF; --accent-soft: #1E2545; --good: #5CCB91; --good-soft: #13291E;
+    --bad: #FF8A80; --bad-soft: #351816; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 860px; margin: 0 auto; padding: 28px 16px 80px; }
+header.top { display: grid; gap: 6px; margin-bottom: 18px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--display); font-weight: 700; font-size: clamp(28px, 5vw, 40px); line-height: 1.1; margin: 0; text-wrap: balance; letter-spacing: -.01em; }
+.lede { color: var(--muted); margin: 0; max-width: 65ch; }
+
+.bar { position: sticky; top: 0; z-index: 5; background: var(--bg); padding-block: 10px; border-bottom: 1px solid var(--line); display: grid; gap: 10px; margin-bottom: 18px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.chip { font: 500 13px/1 var(--body); border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 999px; padding: 7px 12px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.chip .n { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.chip[aria-pressed="true"] .n { color: var(--surface); opacity: .8; }
+.chip:focus-visible, button:focus-visible, textarea:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.score { font-family: var(--mono); font-size: 13px; color: var(--muted); display: flex; gap: 14px; flex-wrap: wrap; margin-right: auto; }
+.score b { color: var(--fg); font-weight: 500; }
+.btn { font: 500 13px/1 var(--body); border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 8px; padding: 8px 12px; cursor: pointer; }
+.btn.primary { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.btn:hover { border-color: var(--accent); }
+.btn:disabled { opacity: .5; cursor: default; }
+
+.sheet { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin-bottom: 18px; }
+.sheet h2 { font-family: var(--display); font-size: 20px; margin: 0 0 2px; text-wrap: balance; }
+.sheet .meta { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+.sheet .gist { margin: 0 0 10px; max-width: 70ch; }
+.sheet ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.sheet + .sheet { margin-top: -6px; }
+.tbl { overflow-x: auto; margin: 0 0 12px; }
+.tbl table { border-collapse: collapse; width: 100%; min-width: 680px; font-size: 13.5px; line-height: 1.45; }
+.tbl th, .tbl td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+.tbl thead th { font-family: var(--mono); font-size: 12px; font-weight: 500; color: var(--accent); background: var(--bg); }
+.tbl tbody th { font-weight: 500; color: var(--muted); white-space: nowrap; background: var(--bg); }
+
+.list { display: grid; gap: 14px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: grid; gap: 12px; min-width: 0; }
+.card .tags { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.tag { border: 1px solid var(--line); border-radius: 4px; padding: 2px 6px; }
+.tag.type { color: var(--accent); border-color: var(--accent); }
+.q { font-weight: 500; font-size: 16px; margin: 0; }
+.hint { font-size: 13px; color: var(--muted); margin: -6px 0 0; }
+.opts { display: grid; gap: 8px; }
+.opt { text-align: left; font: 400 15px/1.45 var(--body); background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; cursor: pointer; display: grid; grid-template-columns: 24px 1fr; gap: 8px; }
+.opt .k { font-family: var(--mono); color: var(--muted); }
+.opt:hover:not([disabled]) { border-color: var(--accent); }
+.opt[disabled] { cursor: default; }
+.opt.sel { background: var(--accent-soft); border-color: var(--accent); }
+.opt.sel .k { color: var(--accent); }
+.opt.right { background: var(--good-soft); border-color: var(--good); }
+.opt.right .k { color: var(--good); }
+.opt.wrong { background: var(--bad-soft); border-color: var(--bad); }
+.opt.wrong .k { color: var(--bad); }
+.opt.missed { border-color: var(--good); border-style: dashed; }
+.opt.missed .k { color: var(--good); }
+textarea { width: 100%; min-height: 70px; font: 400 15px/1.5 var(--body); color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; resize: vertical; }
+.fig { overflow-x: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+.fig svg { display: block; width: 100%; min-width: 600px; height: auto; }
+pre.code { margin: 0; overflow-x: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; font: 400 13px/1.6 var(--mono); color: var(--fg); }
+pre.code .c { color: var(--muted); }
+pre.code .b { color: var(--accent); font-weight: 500; }
+.parts { display: grid; gap: 10px; }
+.part { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 6px 12px; align-items: center; }
+.part .pl { font-size: 14.5px; }
+.part .pl .num { font-family: var(--mono); color: var(--accent); margin-right: 6px; }
+.part select, .part input { width: 100%; font: 400 14.5px/1.4 var(--body); color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-width: 0; }
+.part select.ok, .part input.ok { border-color: var(--good); background: var(--good-soft); }
+.part select.no { border-color: var(--bad); background: var(--bad-soft); }
+.part .res { grid-column: 1 / -1; font-size: 13.5px; color: var(--muted); }
+.part .res b { color: var(--fg); font-weight: 500; }
+.part .res.good b { color: var(--good); }
+.part .res.bad b { color: var(--bad); }
+.ans { border-left: 3px solid var(--accent); padding: 4px 0 4px 12px; display: grid; gap: 6px; }
+.ans .model { font-weight: 500; }
+.ans .why { color: var(--muted); }
+.ans .ref { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.verdict { font-family: var(--mono); font-size: 13px; font-weight: 500; }
+.verdict.good { color: var(--good); }
+.verdict.bad { color: var(--bad); }
+.self { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 13px; color: var(--muted); }
+.self .btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.timer { font-family: var(--mono); font-size: 13px; font-weight: 500; color: var(--accent); font-variant-numeric: tabular-nums; border: 1px solid var(--accent); border-radius: 8px; padding: 7px 10px; }
+.timer.low, .timer.over { color: var(--bad); border-color: var(--bad); }
+.empty { color: var(--muted); text-align: center; padding: 40px 0; }
+footer { margin-top: 28px; color: var(--muted); font-size: 13px; }
+
+/* diagram drawing classes: every color comes from the theme tokens */
+.dg text { font-family: var(--body); font-size: 12.5px; fill: var(--fg); }
+.dg .bx { fill: var(--surface); stroke: var(--line); stroke-width: 1.3; }
+.dg .bx.k { stroke: var(--accent); }
+.dg .ln { stroke: var(--muted); stroke-width: 1.3; fill: none; }
+.dg .hd { fill: var(--muted); }
+.dg .jn { fill: var(--muted); }
+.dg .bl circle { fill: var(--accent); }
+.dg .bl text { fill: var(--surface); font-family: var(--mono); font-size: 11px; font-weight: 600; }
+.dg .mut { fill: var(--muted); font-size: 11.5px; }
+.dg .ttl { font-family: var(--mono); font-size: 12px; fill: var(--accent); font-weight: 500; }
+.dg .cell { stroke: var(--line); stroke-width: 1; }
+.dg .cellf { fill: var(--accent); }
+
+@media (max-width: 560px) {
+  .card, .sheet { padding: 14px; }
+  .q { font-size: 15px; }
+  .part { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: no-preference) { .opt, .chip, .btn { transition: border-color .12s, background-color .12s; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">CS2883R · Quiz 4 · DreamZero · EyeRobot 2.0 · PointWorld · RAX</div>
+    <h1>Quiz 4 Drill</h1>
+    <p class="lede" id="lede"></p>
+  </header>
+
+  <div class="bar">
+    <div class="row" id="filters" role="toolbar" aria-label="Filter by paper"></div>
+    <div class="row">
+      <div class="score" id="score"></div>
+      <span class="timer" id="timer" role="timer" hidden></span>
+      <button class="btn" id="btnSheet" type="button">Show cheat sheet</button>
+      <button class="btn" id="btnMock" type="button">Mock quiz (10 questions, 10 min)</button>
+      <button class="btn" id="btnReset" type="button">Reset</button>
+    </div>
+  </div>
+
+  <div id="sheets" hidden></div>
+  <div class="list" id="list"></div>
+  <footer id="foot"></footer>
+</div>
+
+<script>
+/* ---------- diagram helpers (static, trusted strings) ---------- */
+const DG = (function () {
+  let n = 0;
+  const head = id => `<defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="hd"/></marker></defs>`;
+  const box = (x, y, w, h, lines, cls) => {
+    const ls = [].concat(lines), cy = y + h / 2 - (ls.length - 1) * 8 + 4;
+    return `<rect class="bx${cls ? " " + cls : ""}" x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/>` +
+      ls.map((t, i) => `<text x="${x + w / 2}" y="${cy + i * 16}" text-anchor="middle">${t}</text>`).join("");
+  };
+  const blank = (num, x, y) => `<g class="bl"><circle cx="${x}" cy="${y}" r="9.5"/><text x="${x}" y="${y + 4}" text-anchor="middle">${num}</text></g>`;
+  const path = (id, d) => `<path class="ln" d="${d}" marker-end="url(#${id})"/>`;
+  function dreamzero() {
+    const id = "ah" + (n++);
+    return `<svg class="dg" viewBox="0 0 690 236" role="img" aria-label="DreamZero architecture with four blanks">${head(id)}
+      <text class="ttl" x="14" y="16">DreamZero, one chunk</text>
+      ${box(14, 30, 110, 34, "camera views")}${box(14, 110, 110, 34, "language")}${box(14, 190, 110, 34, "robot state")}
+      ${box(160, 30, 124, 34, "")}<text x="236" y="51" text-anchor="middle">encoder</text>${blank("①", 186, 47)}
+      ${box(160, 110, 124, 34, "text encoder")}${box(160, 190, 124, 34, "state encoder")}
+      ${box(332, 62, 150, 96, "", "k")}${blank("②", 407, 96)}<text x="407" y="128" text-anchor="middle">backbone</text>
+      <text class="mut" x="384" y="184" text-anchor="middle">objective:</text>${blank("③", 432, 180)}
+      ${box(532, 62, 144, 40, "")}${blank("④", 604, 82)}${box(532, 118, 144, 40, "action chunk")}
+      <text class="mut" x="604" y="184" text-anchor="middle">separate decoders</text>
+      ${path(id, "M124 47 H160")}${path(id, "M124 127 H160")}${path(id, "M124 207 H160")}
+      ${path(id, "M284 47 H308 V90 H332")}${path(id, "M284 127 H332")}${path(id, "M284 207 H308 V146 H332")}
+      ${path(id, "M482 82 H532")}${path(id, "M482 138 H532")}
+    </svg>`;
+  }
+  return { dreamzero };
+})();
+
+/* ---------- papers: cheat-sheet content ---------- */
+const PAPERS_ALL = {
+dreamzero: {
+  id: "dreamzero", short: "DreamZero", name: "World Action Models are Zero-shot Policies",
+  meta: "arXiv 2602.15922 · Ye, Ge, Zheng, …, Zhu, Fan, Jang · NVIDIA · 2026",
+  gist: "VLA 知道「做什么」，但不知道「怎么动」，遇到没见过的动作就不行。DreamZero 是一个 World Action Model（WAM）：拿预训练的视频扩散模型当骨干，一个模型同时生成未来视频和动作。对没见过的任务，泛化比最强的 VLA 高 2 倍以上，并能以约 7 Hz 闭环控制。",
+  facts: [
+    "WAM = 一个模型同时预测未来视频和动作。VLA 只输出动作。",
+    "骨干：预训练的视频扩散模型 Wan2.1（14B）。训练时更新全部 DiT block 和新加的 state、action 模块；text encoder、image encoder、VAE 冻结。",
+    "输入：画面（VAE 编码）、语言指令、本体状态。输出：未来视频帧 + 动作 chunk。",
+    "训练目标：flow matching。视频和动作一起去噪，共享同一个时间步；前面的 chunk 保持干净（teacher forcing）。记号：t = 0 是纯噪声，t = 1 是干净数据。",
+    "闭环推理：每执行完一个动作 chunk，就把 KV cache 里预测的帧换成真实观测，所以误差不累积。预测出来的视频用完就丢。",
+    "实时：朴素实现每个 chunk 约 5.7 s，优化后快 38 倍，约 7 Hz。去噪步数 16 → 4（DiT caching）→ 1（Flash）。DreamZero-Flash：训练时让视频更噪、动作噪声照旧，推理只要 1 步去噪。",
+    "数据：约 500 小时 AgiBot G1 遥操作，要多样不要重复。同样 500 小时，多样数据 50%，重复数据 33%。",
+    "结果：没见过的任务 39.5%，预训练 VLA 16.3%。失败大多来自视频生成出错，机器人会照着错的视频做。",
+    "跨本体：别的机器人或人类的纯视频（无动作）就能提升没见过的任务；换新机器人只要约 30 分钟数据。",
+    "局限：算力贵；视觉记忆只有约 6 秒；亚厘米级的精细任务仍然难。"
+  ]
+},
+eyerobot: {
+  id: "eyerobot", short: "EyeRobot 2.0", name: "EyeRobot 2.0: Active Gaze for Precise Manipulation without Wrist Cameras",
+  meta: "arXiv 2610.03710 · Hari, Kerr, …, Goldberg, Kanazawa · UC Berkeley / Amazon FAR / Stanford · 2026",
+  gist: "腕部相机能看清细节，但会被抓着的物体挡住，还限制夹爪设计。EyeRobot 2.0 只用一台固定的双目相机，靠「主动注视」拿到精细视觉：看向一个 3D 注视点，图像中心给更多分辨率，动作也写在跟着注视转的坐标系里。真实任务平均成功率 67%，带腕部相机的基线是 52%。",
+  facts: [
+    "只用一台固定的双目相机，不用腕部相机。",
+    "AVF（Active Visual Fixation）：两只「眼」的视角对准同一个 3D 注视点；图像按中央凹处理，中心分到更多 token。",
+    "「转眼睛」是渲染出来的：绕光心转相机只要 warp 图像，所以能直接在已有的示教上训练 gaze。",
+    "三个模块：低层 gaze policy（盯住指定的物体）、高层 target selector（看哪个物体、什么时候换）、gripper policy（出动作）。",
+    "怎么训：gaze policy 用 RL（PPO），几何奖励 = 注视点到物体 3D 质心的负距离（质心来自 SAM3 mask + FoundationStereo 深度）；target selector 用 RL，奖励 = BC 的动作预测精度（预测与示教动作的 Fréchet 距离取负，只算在动的那只手臂）；gripper policy 用行为克隆。",
+    "不需要人眼动数据，也不需要标注任务阶段。",
+    "动作表示：gripper 的本体感觉和动作 chunk 写在随注视点转动的 SE(3) 坐标系里，要学的分布更紧凑。换回世界坐标系，仿真里掉 21%。",
+    "视觉编码器是冻结的 DINOv3。所有策略都是单任务、从零训练。",
+    "真实任务平均成功率：被动双目 27%，ego + wrist 52%，EyeRobot 2.0 67%。腕部相机被挡住时是 48% 对 22%。",
+    "局限：只训任务专用的策略；不控制头和颈；只能做到物体级的注视。"
+  ]
+},
+pointworld: {
+  id: "pointworld", short: "PointWorld", name: "PointWorld: Scaling 3D World Models for In-The-Wild Robotic Manipulation",
+  meta: "arXiv 2601.03782 · Huang, Chao, Mousavian, Liu, Fox, Mo, Fei-Fei · Stanford / NVIDIA · 2026",
+  gist: "PointWorld 是一个 3D 世界模型：给一张 RGB-D 和机器人打算怎么动，预测场景里每个点会怎么动。关键是把状态和动作都写成 3D point flow，所以不依赖具体的机器人。预训练好的同一个模型接上 MPC，不要示教、不微调，就能在真机上推物体、操作可变形和铰接物体、使用工具。",
+  facts: [
+    "核心想法：状态和动作都是 3D point flow。状态 = RGB-D 得到的全场景点云；动作 = 机器人夹爪表面点的未来轨迹。",
+    "机器人点是算出来的，不是看出来的：URDF + 正运动学。所以与本体无关，被遮挡时也知道夹爪在哪。",
+    "输出：每个场景点未来 H = 10 步（共 1 s）的 3D 位移，一次前向出完，约 0.1 s。不输出像素，也不直接输出动作。",
+    "网络：PointTransformerV3（PTv3）。场景点的特征来自冻结的 DINOv3。",
+    "损失三件套：movement weighting（只有 1–5% 的点在动）、uncertainty（模型自己预测 log-variance，给不可靠的点降权）、Huber。",
+    "数据：约 2M 条轨迹、500 小时 = 真机 DROID + 仿真 BEHAVIOR-1K。",
+    "怎么出动作：接 MPPI 采样式 MPC。采样很多条末端轨迹，转成机器人点流，用模型预测，再按代价（任务点离目标位置多远）加权。",
+    "真机：同一个预训练 checkpoint，一张 RGB-D，不要示教、不微调。8 个任务成功率从 20% 到 90%。",
+    "局限：不预测外观；假设初始时刻世界是静止的；规划的代价要人工指定。"
+  ]
+},
+rax: {
+  id: "rax", short: "RAX", name: "RAX: Scaling Online Exploration for Robot Agents",
+  meta: "arXiv 2610.22496 · Huang, Zhang, …, Abbeel, Torralba, Song, Ye, Du · Harvard / NVIDIA / UC Berkeley / MIT / Stanford · 2026",
+  gist: "VLA 这类方法每换一个机器人或任务都要再采一批遥操作示教。RAX（Robot Agent eXploration）换了条路：让一个通用 coding agent 直接写机器人控制代码，在线探索，先亲手把任务做成，再把做法编译成程序。不要动作示教，不训练任何网络；探索越多，在没见过的场景上越好。",
+  facts: [
+    "RAX：通用 coding agent 直接写机器人控制代码，靠在线探索自己变强。",
+    "三个「不需要」：动作示教、手工动作基元、value function。",
+    "LLM 参数不更新，也不训练任何策略。学到的东西是 workspace 里的程序、笔记和 verified skills。",
+    "From exploration to program：先用 tool call 把任务做成，再把这些决策编译成程序。之后不用 LLM 逐步推理，又快又省。",
+    "程序遇到没料到的情况会 raise Unsure()，把控制权交还给 agent 去改代码。",
+    "记忆两层：session 内的 notes；跨 session 的 skill repository。skill 只有在无监督下成功执行过才能入库。",
+    "系统只给 agent 两样东西：tools（感知、控制、IK 等）和 skills（说明文档）。接新机器人只要接上接口，不采示教、不训练。",
+    "感知：RGB、depth、相机参数、force。有 depth 比只有 RGB 平均高 17.3 分。",
+    "结果：探索预算（episode 数）越大，没见过的场景上越好；五个仿真 benchmark 平均领先最强基线 37.4 分。评测时程序独自跑，没有 agent。",
+    "代价：在线探索很耗时；模型调用总共花了超过 10 万美元。"
+  ]
+},
+cross: {
+  id: "cross", short: "Cross-paper", name: "四篇一张表",
+  meta: "进考场前最后 1 分钟看这张表",
+  gist: "四篇都在回答：机器人怎么从视觉得到动作。DreamZero 押视频模型；EyeRobot 2.0 押「怎么看」；PointWorld 押 3D 世界模型 + 规划；RAX 押 coding agent 写程序。",
+  facts: [
+    "DreamZero 附录点名 PointWorld：PointWorld 只建模前向动力学，要靠规划（如 MPPI）才有动作；DreamZero 直接输出动作。",
+    "数据上的分界：DreamZero 和 EyeRobot 2.0 用遥操作示教训练；PointWorld 部署到新任务时不要示教；RAX 不要动作示教。"
+  ],
+  table: {"head":["","DreamZero","EyeRobot 2.0","PointWorld","RAX"],"rows":[["一句话","视频和动作一起生成（WAM）","主动注视，不要腕部相机","3D point flow 世界模型","coding agent 写程序"],["输入","画面、语言、本体状态","一台固定双目渲染出的注视视图（中央凹）、本体感觉","一张 RGB-D（点云）+ 机器人点的未来轨迹","指令、目标图、探索预算；工具给 RGB、depth、force"],["输出","未来视频帧 + 动作 chunk","注视点怎么移 + SE(3) 动作 chunk（注视坐标系）","每个场景点未来 10 步的 3D 位移","可执行的程序（感知、规划、控制）"],["怎么训","flow matching；视频和动作共享时间步；teacher forcing","gaze：RL（PPO，几何奖励）。selector：RL（BC 精度奖励）。gripper：BC","回归：movement weighting + uncertainty + Huber","不训练；在线探索，写进 workspace"],["骨干 / 冻结","Wan2.1 视频扩散 14B；冻结 text encoder、image encoder、VAE","冻结的 DINOv3","PTv3；冻结的 DINOv3","LLM 冻结"],["动作从哪来","网络直接输出，不搜索","BC 策略直接输出","MPPI 采样式 MPC 去搜","先 tool call，成功后编译成程序"],["数据","约 500 h 遥操作，多样不重复","每个任务 10 到 53 分钟遥操作","DROID + BEHAVIOR-1K，约 2M 条、500 h","不要动作示教；预算 = N 个探索 episode"],["速度","约 7 Hz（加速 38×，Flash 1 步去噪）","约 20 Hz","一次前向约 0.1 s","程序按机器人的速度跑"],["头条数字","没见过的任务 39.5%，VLA 16.3%","真机 67% 对 52%；腕部被挡时 48% 对 22%","零示教真机 8 个任务，20% 到 90%","五个 benchmark 平均 +37.4"],["局限","算力贵；记忆约 6 s；亚厘米精度难","任务专用；不控制头颈；只到物体级注视","不管外观；假设初始静止；代价手工给","探索耗时；模型调用花费大"]]}
+}
+};
+
+/* ---------- questions ---------- */
+const QS_ALL = [
+// ---------- DreamZero ----------
+{"p":"dreamzero","core":true,"type":"mc","q":"What does DreamZero, a World Action Model (WAM), output?","opts":["Future video frames and actions, generated jointly by one model","Actions only, from a vision-language model with an action head","Future video frames only; a separate model then picks the actions","A 3D point cloud of the scene, which a planner then searches over"],"a":0,"why":"WAM 的定义就是视频和动作一起出。只出动作的是 VLA；「视频模型 + 单独的逆动力学模型」是两模型路线；点云 + 规划是 PointWorld。","ref":"§1, §3"},
+{"p":"dreamzero","core":true,"type":"parts","q":"Complete DreamZero's architecture (Fig. 4).","svg":"dreamzero","parts":[{"label":"① what encodes the camera views","choices":["a VAE","DINOv3","a vision-language model"],"a":0},{"label":"② the backbone","choices":["a point cloud transformer (PTv3)","an autoregressive video DiT (Wan2.1, 14B)","a vision-language model"],"a":1},{"label":"③ the training objective","choices":["cross-entropy on tokens","a PPO policy loss","flow matching"],"a":2},{"label":"④ the output next to the action chunk","choices":["future video frames","3D point flows","a value estimate"],"a":0}],"why":"三个输入各有编码器；骨干是从预训练视频扩散模型 Wan2.1（14B）初始化的自回归 DiT，用 flow matching 同时去噪视频和动作；视频和动作各有解码器。","ref":"§3.1, Fig. 4"},
+{"p":"dreamzero","core":true,"type":"sa","q":"Which parts are frozen when DreamZero is trained on robot data?","a":"The text encoder, image encoder and VAE are frozen. All DiT blocks are updated, together with the new state encoder, action encoder and action decoder.","why":"DiT 全部更新，外加新加的 state encoder、action encoder、action decoder。作者试过 LoRA，效果不好。","ref":"§4.1"},
+{"p":"dreamzero","core":true,"type":"mc","q":"How is DreamZero trained?","opts":["Flow matching: video latents and actions are denoised together with a shared timestep","Behavior cloning: actions are regressed with an L1 loss and video is not predicted","Reinforcement learning: the policy is rewarded inside rollouts of a world model","Next-token prediction: discrete video and action tokens with cross-entropy"],"a":0,"why":"网络预测视频 latent 和动作的联合速度。同一个 chunk 里视频和动作共享时间步；前面的 chunk 保持干净（teacher forcing）。","ref":"§3.1, Eq. 2-3"},
+{"p":"dreamzero","core":true,"type":"sa","q":"During closed-loop control, how does DreamZero keep video-generation errors from building up?","a":"After each action chunk is executed, the predicted frames in the KV cache are replaced with the real observations, so errors from generated video do not compound.","why":"闭环控制本来就会拿到新的真实画面，直接写进 KV cache。对比 Quiz 3 的 Dreamer 4：它没有真实画面可换，只能给历史帧加一点噪声。","ref":"§3.1, Alg. 2"},
+{"p":"dreamzero","type":"mc","q":"What does DreamZero-Flash change so that one denoising step is enough?","opts":["In training, video is kept at high noise while action noise stays uniform","In training, actions are kept at high noise while video noise stays uniform","At inference, video tokens are dropped and only actions are denoised","A smaller student model is distilled from the 14B teacher, one step per chunk"],"a":0,"why":"只走 1 步时视频还很噪，动作却要直接出最终值。Flash 在训练里就制造这种情况：视频偏高噪声，动作时间步仍然均匀。","ref":"§3.2.5, Fig. 5"},
+{"p":"dreamzero","type":"multi","q":"Select ALL statements that are true of DreamZero.","opts":["It predicts future video and actions with one model","It needs a planner or search at test time to get actions","Diverse training data worked better than the same hours of repetitive data","Video-only data from humans or another robot improved unseen tasks","Its text encoder and VAE are finetuned on robot data","Most failures come from wrong video predictions, which the robot then follows"],"a":[0,2,3,5],"why":"它直接输出动作，不做测试时的规划或搜索。text encoder、image encoder、VAE 是冻结的。","ref":"§4.1, §5, App. A"},
+{"p":"dreamzero","core":true,"type":"parts","q":"Complete DreamZero's closed-loop inference.","code":[["c","# closed-loop control\n"],["","while task not done:\n"],["c","    # "],["b","①"],["c"," denoising step(s) with Flash\n"],["","    video, actions = denoise( noise; cache )\n"],["","    execute the action chunk\n"],["","    cache = update( cache, "],["b","②"],[""," )\n"],["","    predicted video: "],["b","③"]],"parts":[{"label":"① denoising steps with DreamZero-Flash","choices":["16","4","1"],"a":2},{"label":"② what goes into the KV cache","choices":["the predicted video frames","the real observations","nothing"],"a":1},{"label":"③ what happens to the predicted video","choices":["discarded","kept as context for the next chunk","sent to a separate inverse dynamics model"],"a":0}],"why":"基线 16 步，缓存后有效 4 步，Flash 降到 1 步。真实观测进 cache、预测的视频丢掉，所以误差不累积。","ref":"§3.1, §3.2, Alg. 2"},
+{"p":"dreamzero","core":true,"type":"sa","q":"Why should a WAM handle unseen motions better than a VLA, according to the authors?","a":"A VLA inherits semantic priors from a vision-language model: it knows what to do but not how to move. A WAM starts from a video model that already knows how the world moves, so it only has to learn to read actions off its predicted video (inverse dynamics).","why":"关键词：what 对 how；VLM 对视频模型；inverse dynamics。","ref":"§1"},
+{"p":"dreamzero","core":true,"type":"sa","q":"Where do most DreamZero failures come from, and what does that imply?","a":"From wrong video predictions, not from action prediction: the robot faithfully follows the generated video even when it is wrong. So policy quality is tied to video quality, and a better video backbone should give a better policy.","why":"这也是 14B 比 5B 好的原因：小模型容易出现视觉幻觉，再传到动作上。","ref":"§5.1, §5.2"},
+
+// ---------- EyeRobot 2.0 ----------
+{"p":"eyerobot","core":true,"type":"mc","q":"What cameras does EyeRobot 2.0 use for manipulation?","opts":["One fixed stereo camera and no wrist cameras","Two wrist cameras plus one head camera","One 360° camera, as in the first EyeRobot","A stereo camera on a motorized neck"],"a":0,"why":"标题就是 without Wrist Cameras。360° 相机是 EyeRobot 1；本文明确不控制头和颈。","ref":"§1, §4"},
+{"p":"eyerobot","core":true,"type":"mc","q":"How is each of the three modules trained?","opts":["Gaze policy: RL. Target selector: RL. Gripper policy: behavior cloning","Gaze policy: behavior cloning. Target selector: RL. Gripper policy: RL","All three by behavior cloning on human eye-tracking and teleop data","All three by RL in a physics simulator, then moved to the real robot"],"a":0,"why":"两个「看」的模块都用 RL，都在真实数据上；只有出动作的 gripper policy 是行为克隆。","ref":"Abstract, §3"},
+{"p":"eyerobot","core":true,"type":"sa","q":"What reward trains the low-level gaze policy?","a":"A geometric reward: the negative distance between the current fixation point and the target object's 3D position (its centroid, from a SAM3 mask and FoundationStereo depth).","why":"几何奖励：物体位置由 SAM3 的 mask 加 FoundationStereo 的深度算出来。别和 target selector 的奖励（BC 的预测精度）搞混。","ref":"§3.1, Fig. 3"},
+{"p":"eyerobot","core":true,"type":"sa","q":"What reward trains the target selector (which object to look at, and when)?","a":"The prediction accuracy of the co-trained BC gripper policy: the negative distance (Fréchet distance) between its predicted action chunk and the demonstrated one.","why":"这样看能让动作更好预测，就得到奖励。所以不需要人眼动数据，也不需要标注任务阶段。","ref":"§3.1, Fig. 4"},
+{"p":"eyerobot","core":true,"type":"mc","q":"In which frame are the gripper policy's actions expressed?","opts":["A frame that rotates with the gaze toward the 3D fixation point","The fixed world frame attached to the base of the robot","The frame of the wrist camera mounted on each gripper","Joint space, so that no reference frame is needed at all"],"a":0,"why":"注视坐标系随视线转动，把动作对齐到任务相关的局部区域，要学的分布更紧凑。换回世界坐标系，仿真里掉 21%。","ref":"§3.2"},
+{"p":"eyerobot","type":"mc","q":"How does EyeRobot 2.0 compare with the ego + wrist camera baseline on real tasks?","opts":["About equal when wrist views are clear; about twice as good when they are occluded","About twice as good when wrist views are clear; about equal when they are occluded","Worse on every task, because wrist cameras always see finer detail","Better on every task by a wide margin, whether clear or occluded"],"a":0,"why":"腕部视野清楚：69% 对 64%。抓着的物体挡住腕部相机：48% 对 22%。","ref":"Abstract, Fig. 6"},
+{"p":"eyerobot","type":"multi","q":"Select ALL statements that are true of EyeRobot 2.0.","opts":["Foveation gives the image center more visual tokens","Its gaze is supervised with human eye-tracking data","Gaze views are rendered by warping the stereo images","Its image encoder is a frozen DINOv3","The wrist cameras feed the gripper policy at test time","Without wrist cameras, a standard policy fell from 52% to 27% real success"],"a":[0,2,3,5],"why":"gaze 靠 RL 学，不用人眼动数据。腕部相机装着，但只有基线用。","ref":"Abstract, §3.1, App. B"},
+{"p":"eyerobot","core":true,"type":"parts","q":"Complete the two training phases of Active Visual Fixation (AVF).","code":[["c","# Phase 1: train the gaze policy with RL\n"],["","reward = −dist( fixation point, "],["b","①"],[""," )\n\n"],["c","# Phase 2: the gaze policy is "],["b","②"],["c","\n"],["c","# selector and gripper policy train together\n"],["","prompt = selector( proprioception )\n"],["","views  = gaze_policy( prompt )\n"],["c","# gripper policy is trained by "],["b","③"],["c","\n"],["","A_pred = gripper_policy( views )\n"],["","selector reward = −error( A_pred, demo actions )"]],"parts":[{"label":"① what the fixation point should reach","choices":["the gripper's position","the target object's 3D centroid","the center of the image"],"a":1},{"label":"② state of the gaze policy in phase 2","choices":["frozen","trained again from scratch","replaced by human gaze data"],"a":0},{"label":"③ how the gripper policy is trained","choices":["reinforcement learning","a geometric reward","behavior cloning on teleop demos"],"a":2}],"why":"先学会「盯住指定物体」，再冻结它，学「该盯哪个物体」。第二阶段唯一的监督是遥操作的动作。","ref":"§3.1, Fig. 3, Fig. 4"},
+{"p":"eyerobot","core":true,"type":"sa","q":"Why remove wrist cameras? Give the problem the authors see with them and the headline result.","a":"Wrist cameras tie precise vision to the gripper: a grasped object can block them, and they constrain gripper design. With active gaze from one fixed stereo camera, EyeRobot 2.0 matches ego + wrist policies when wrist views are clear and roughly doubles their success when the views are occluded (48% vs. 22%).","why":"整体数字：真实任务平均 67% 对 52%；没有注视的被动双目只有 27%。","ref":"§1, Abstract"},
+{"p":"eyerobot","core":true,"type":"sa","q":"The target selector is trained without any gaze labels. How?","a":"It is trained with RL together with the BC gripper policy: the selector picks an object to look at, the frozen gaze policy fixates on it, and the reward is how accurately the gripper policy then predicts the demonstrated actions. Gaze that makes the actions easier to predict is reinforced, so the only supervision is the teleoperated actions.","why":"这就是 BC-RL loop，沿用 EyeRobot 1。","ref":"§3.1, Fig. 4"},
+
+// ---------- PointWorld ----------
+{"p":"pointworld","core":true,"type":"mc","q":"What does PointWorld predict?","opts":["3D displacements of the scene's points over the next second","Future RGB video frames of the scene, in pixel space","The next chunk of joint actions for the robot to run","A language description of what is going to happen next"],"a":0,"why":"输出是每个场景点在未来 10 步里的 3D 位移。它不出像素，也不直接出动作。","ref":"Abstract, §3.1"},
+{"p":"pointworld","core":true,"type":"sa","q":"How does PointWorld represent the robot's action?","a":"As 3D point flows: points sampled on the robot's surface (the grippers), moved through the commanded joint configurations by forward kinematics from the URDF.","why":"在机器人（夹爪）表面采点，用 URDF 和正运动学把它们沿关节指令往前推。关节角向量是消融里的低维基线。","ref":"§3.1"},
+{"p":"pointworld","core":true,"type":"mc","q":"Why put state and action in the same 3D point-flow form?","opts":["The action space no longer depends on the robot, so data from different robots can mix","Point flows are cheaper to store than video, so far more data fits on the same disk","It lets the model be trained on video alone, without any action information at all","It removes the need for depth sensing and camera calibration at test time"],"a":0,"why":"动作不再是某个机器人自己的关节空间，而是 3D 里的点，所以单臂 Franka 和双臂人形的数据可以一起训。","ref":"Abstract, §1"},
+{"p":"pointworld","core":true,"type":"sa","q":"How does PointWorld turn its predictions into robot actions?","a":"It is plugged into sampling-based MPC (MPPI): sampled end-effector trajectories are converted to robot point flows, rolled out by the model, and weighted by a cost on task-relevant points reaching their targets.","why":"PointWorld 只是前向模型。MPPI 采样很多条末端轨迹，每条都用模型预测后果，再按代价加权平均。","ref":"§3.2"},
+{"p":"pointworld","core":true,"type":"mc","q":"Why does the loss use movement weighting?","opts":["Only a few percent of scene points move, so a plain L2 loss gives a sparse signal","Moving points are noisier than static ones, so they need to be down-weighted","Static points are removed from the input cloud in order to save GPU memory","Fast robot motions would otherwise dominate the whole training set"],"a":0,"why":"机器人只碰场景的一小部分，大多数点不动。按「这个点在不在动」加权，训练信号才集中到有用的点上。","ref":"§3.1"},
+{"p":"pointworld","type":"mc","q":"What does PointWorld need at deployment for a new task?","opts":["One RGB-D image and a goal for chosen scene points; no demonstrations or finetuning","A few teleoperated demonstrations of that task, used to finetune the model","A video of a human doing the task, which the robot then imitates","A language instruction, which a VLM turns directly into robot actions"],"a":0,"why":"目标是人在 GUI 里指定的：选出任务相关的点，给出它们的目标位置。这也是作者列的局限之一。","ref":"§3.2, §5.4"},
+{"p":"pointworld","type":"multi","q":"Select ALL statements that are true of PointWorld.","opts":["Robot points come from the URDF and forward kinematics, not from the camera","It generates future video frames with a diffusion model","One forward pass predicts the whole 1-second horizon","Scene features come from a frozen DINOv3","It needs a point tracker at inference time","It was trained on real (DROID) and simulated (BEHAVIOR-1K) data"],"a":[0,2,3,5],"why":"它是回归模型，不生成视频。点跟踪器只在离线标注训练数据时用，推理不需要。","ref":"§3.1, §4"},
+{"p":"pointworld","core":true,"type":"parts","q":"Complete PointWorld's forward pass.","code":[["","scene_pts = backproject( RGB-D )\n"],["","robot_pts = "],["b","①"],["","( URDF, joint actions )\n"],["","feats     = "],["b","②"],["","( scene_pts in the image )\n"],["","out       = PTv3( scene_pts + robot_pts )\n"],["c","# out is "],["b","③"]],"parts":[{"label":"① how the robot points are obtained","choices":["a point tracker","forward kinematics","a video model"],"a":1},{"label":"② the frozen feature extractor","choices":["DINOv3","a vision-language model","PointNet"],"a":0},{"label":"③ what the model predicts","choices":["future RGB frames","robot actions","per-point 3D displacements for all 10 steps"],"a":2}],"why":"场景点只取第一帧；机器人点是未来 10 步的轨迹。两者拼成一个点云交给 PTv3。","ref":"§3.1, Fig. 2"},
+{"p":"pointworld","core":true,"type":"sa","q":"In one or two sentences: what does 'unifying state and action as 3D point flows' mean?","a":"The scene is a 3D point cloud from RGB-D, and the action is the 3D trajectory of points on the robot's own body, computed by forward kinematics. World modeling then becomes predicting how the scene points move in response to the robot points, in a form that does not depend on which robot it is.","why":"关键词：shared 3D space；embodiment-agnostic。","ref":"Abstract, §1, §3.1"},
+{"p":"pointworld","core":true,"type":"sa","q":"Name the three ingredients of PointWorld's training loss and what each is for.","a":"Movement weighting: up-weights the few points that actually move. Uncertainty (a predicted per-point log-variance): down-weights points whose labels are unreliable. Huber loss on the residual: robust to the noise in real-world labels.","why":"两个难点各有对策：点大多不动（movement weighting）；真实数据的标注有噪声（uncertainty + Huber）。","ref":"§3.1, Eq. 1"},
+
+// ---------- RAX ----------
+{"p":"rax","core":true,"type":"mc","q":"In RAX, what produces the robot's behavior?","opts":["A general-purpose coding agent that writes robot control code","A vision-language-action model finetuned on demonstrations","A video diffusion model that predicts frames and actions","A 3D world model searched by a sampling-based planner"],"a":0,"why":"后三个分别是 VLA、DreamZero、PointWorld 的路线。","ref":"Abstract"},
+{"p":"rax","core":true,"type":"mc","q":"Which three things does RAX's agent work WITHOUT?","opts":["Action demonstrations, hand-engineered action primitives, and a value function","Depth images, force signals, and the camera parameters of the robot","A task instruction, a few goal images, and an exploration budget","Tools for robot control, an IK solver, and the robot's URDF model"],"a":0,"why":"其余三个选项里的东西它都有：感知信号、任务输入、工具。","ref":"Abstract"},
+{"p":"rax","core":true,"type":"sa","q":"What changes as a RAX agent 'learns'?","a":"A persistent workspace of programs, notes and verified skills. The language model's parameters stay fixed and no policy is trained.","why":"LLM 冻结，不训练任何策略。作者的说法：代码之于「从经验学习」，就像网络参数之于「从数据学习」。","ref":"§1, §6"},
+{"p":"rax","core":true,"type":"mc","q":"After the agent first solves a task through tool calls, what does it do with that solution?","opts":["Compiles the decisions into a program that perceives, plans and acts on its own","Stores the action sequence and replays it unchanged in every new scene","Uses the trajectory to finetune a vision-language-action policy","Discards it and solves the next scene from scratch with tool calls"],"a":0,"why":"程序自己做感知和规划，所以换了布局也能用；原样回放轨迹做不到。","ref":"§3.3"},
+{"p":"rax","core":true,"type":"sa","q":"During exploration, what happens when a RAX program meets a situation its checks do not cover?","a":"The program raises an exception, raise Unsure(), and hands control back to the agent, which makes adjustments and refines the code.","why":"程序的每一步都带检查；检查不过就 raise Unsure()，agent 重新感知、改代码。","ref":"§3.3, Fig. 2"},
+{"p":"rax","type":"mc","q":"How does performance on unseen scenes change as the exploration budget grows?","opts":["It improves consistently with more exploration episodes","It stays flat, since the language model is frozen","It drops, because programs overfit to explored scenes","It improves only if teleoperated demos are added"],"a":0,"why":"这就是标题里的 Scaling Online Exploration。例子：plug in charger 26.0%（4 个 episode）→ 94.0%（8 个）。","ref":"Abstract, §5.2"},
+{"p":"rax","type":"multi","q":"Select ALL statements that are true of RAX.","opts":["The agent gets depth and force signals, not only RGB","The language model is finetuned on each robot's data","A skill enters the repository only after it runs successfully without supervision","A new robot is added through its tool interface, with no teleoperation data","It relies on a library of hand-engineered action primitives","With depth, the agent beat the RGB-only agent by 17.3 points on average"],"a":[0,2,3,5],"why":"LLM 参数固定；不用手工动作基元。","ref":"Abstract, §3, §4, §5.3"},
+{"p":"rax","core":true,"type":"parts","q":"Complete the loop of one RAX session.","code":[["c","# N = "],["b","①"],["c","\n"],["","for episode in range(N):\n"],["","    if not solved yet:\n"],["","        solve the task by "],["b","②"],["","\n"],["","        turn what worked into a program\n"],["","    else:\n"],["","        run the program\n"],["","        if it fails, the agent fixes the code\n"],["","submit the program\n"],["c","# it is evaluated "],["b","③"]],"parts":[{"label":"① what N counts","choices":["the exploration budget (episodes)","the number of demonstrations","the number of denoising steps"],"a":0},{"label":"② how the agent first solves the task","choices":["imitating teleoperated demos","direct tool calls to the robot","sampling from a value function"],"a":1},{"label":"③ how the program is evaluated","choices":["on the scenes it explored","with the agent helping","alone on unseen scenes"],"a":2}],"why":"探索和评测是分开的：评测场景探索时从不使用，评测时也没有 agent 帮忙。","ref":"§3.3, §5.1, App. B, App. C"},
+{"p":"rax","core":true,"type":"sa","q":"What is RAX given, and what does it explicitly not need?","a":"It is given a language instruction, at most a few goal images, a budget of exploration episodes, and the robot's perception and control tools. It needs no action demonstrations, no hand-engineered action primitives and no value function, and no model weights are trained.","why":"一句话：机器人这边只需要一个接口，赌的是通用 coding agent 会越来越强。","ref":"Abstract, §1"},
+{"p":"rax","core":true,"type":"sa","q":"Why turn a successful run into a program instead of letting the agent issue every action?","a":"Reasoning out every action with the LLM is slow and expensive, while a program runs at the robot's speed. The program also does its own perception and planning, so it adapts to new layouts where a replayed trajectory would not, and it can be tested and reused as a skill.","why":"真机例子：air fryer 任务，agent 逐步推理要 72 分钟，编译成程序后 18 秒。","ref":"§3.3, Fig. 1"},
+
+// ---------- Cross-paper ----------
+{"p":"cross","core":true,"type":"mc","q":"How does each system get its robot actions?","opts":["DreamZero: output directly with the video. PointWorld: searched by MPC. RAX: code written by an agent","DreamZero: searched by MPC. PointWorld: output directly with the flows. RAX: code written by an agent","DreamZero: code written by an agent. PointWorld: searched by MPC. RAX: output directly by a policy","All three: output directly by one policy network trained with behavior cloning on demos"],"a":0,"why":"DreamZero 联合生成视频和动作，不做搜索。PointWorld 只预测后果，动作靠 MPPI 搜。RAX 没有策略网络，agent 写程序。","ref":"DreamZero App. A · PointWorld §3.2 · RAX Abstract"},
+{"p":"cross","core":true,"type":"mc","q":"Which statement about what gets trained is right?","opts":["RAX trains no network: its knowledge is stored as programs, notes and skills","PointWorld trains no network: it only runs a physics simulator inside MPC","DreamZero trains no network: it uses the video model exactly as pretrained","EyeRobot 2.0 trains no network: its gaze is scripted by hand for each task"],"a":0,"why":"另外三篇都训练网络：DreamZero 更新 DiT；PointWorld 训练点云模型；EyeRobot 2.0 用 RL 和行为克隆训练三个模块。","ref":"RAX §1, §6"},
+{"p":"cross","core":true,"type":"mc","q":"Which statement about demonstration data is right?","opts":["DreamZero and EyeRobot 2.0 learn from teleoperated demos; PointWorld and RAX are built to work without demos of the new task","PointWorld and RAX learn from teleoperated demos of every new task; DreamZero and EyeRobot 2.0 are built to work without any","All four need a fresh set of teleoperated demonstrations for every new task they are given","None of the four uses robot data at any stage; all of them learn from web video alone"],"a":0,"why":"PointWorld 的预训练数据（DROID 等）里有遥操作轨迹，但部署到新任务时零示教。RAX 不要动作示教（HumanoidArena 是例外，用了每任务 3 条）。","ref":"DreamZero §4 · EyeRobot 2.0 Abstract · PointWorld §3.2 · RAX Abstract"},
+{"p":"cross","type":"mc","q":"DreamZero's appendix contrasts itself with PointWorld. What difference does it point out?","opts":["PointWorld needs a planner (e.g. MPPI) to get actions; DreamZero outputs actions directly","PointWorld cannot learn across robot embodiments; DreamZero can, thanks to video","PointWorld predicts future pixels; DreamZero predicts the motion of 3D points","PointWorld is trained with reinforcement learning; DreamZero with supervised losses"],"a":0,"why":"附录 A 其实先夸了 PointWorld 能跨本体、能实时接 MPC。区别只在：它只建模前向动力学，动作要另外搜。","ref":"DreamZero App. A"},
+{"p":"cross","core":true,"type":"sa","q":"DreamZero and PointWorld are both world models. In two sentences, how do they differ?","a":"DreamZero generates future video and actions together from a pretrained video diffusion model, so actions come out directly. PointWorld predicts how 3D scene points move for a given robot motion, and a planner (MPPI) must search for the motion that reaches the goal.","why":"一个把「选动作」学进网络里，一个留给规划器。","ref":"DreamZero §1, App. A · PointWorld §3.2"},
+{"p":"cross","core":true,"type":"sa","q":"PointWorld and RAX both skip task demonstrations. What does each rely on instead?","a":"PointWorld relies on a pretrained 3D world model plus MPC planning toward a hand-specified goal. RAX relies on a coding agent that explores online and compiles what worked into programs.","why":"PointWorld 的知识在预训练的动力学模型里；RAX 的知识在探索出来的程序里。","ref":"PointWorld §3.2 · RAX Abstract"}
+];
+
+const ORDER = ["dreamzero", "eyerobot", "pointworld", "rax", "cross"];
+const PAPERS = ORDER.map(k => PAPERS_ALL[k]);
+const QS = ORDER.flatMap(k => QS_ALL.filter(q => q.p === k));
+// Deterministic option shuffle for single-choice questions: correct letters balanced across A-D, stable across reloads.
+(function () {
+  const hash = s => { let x = 2166136261; for (const ch of s) { x ^= ch.charCodeAt(0); x = Math.imul(x, 16777619); } return x >>> 0; };
+  const mcs = QS.filter(q => q.type === "mc" && !q.fixed).sort((a, b) => hash(a.q) - hash(b.q));
+  mcs.forEach((q, rank) => {
+    let s = hash(q.q + "#");
+    const rnd = () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const others = q.opts.filter((_, i) => i !== q.a);
+    for (let i = others.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [others[i], others[j]] = [others[j], others[i]]; }
+    const target = rank % q.opts.length, right = q.opts[q.a];
+    others.splice(target, 0, right);
+    q.opts = others; q.a = target;
+  });
+})();
+const FOOT = "Built from the papers' full text: DreamZero arXiv 2602.15922 (v1) · EyeRobot 2.0 arXiv 2610.03710 (v1) · PointWorld arXiv 2601.03782 (v1) · RAX arXiv 2610.22496 (v1). Section references (§) point to where each answer appears. Your progress is saved in this browser only.";
+</script>
+<script>
+(function () {
+  const KEY = "cs2883r-quiz4-v2";
+  let state = { mc: {}, multi: {}, parts: {}, sa: {}, draft: {} };
+  try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s) state = Object.assign(state, s); } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+
+  QS.forEach((q, i) => { q.id = q.p + "-" + i; });
+  const byId = Object.fromEntries(PAPERS.map(p => [p.id, p]));
+  let filter = "all", mock = null, sheetOpen = false, timerEnd = 0, timerId = null;
+
+  const el = (tag, attrs = {}, ...kids) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === "class") n.className = v; else if (k === "text") n.textContent = v;
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v);
+    }
+    kids.flat().forEach(c => c != null && n.append(c));
+    return n;
+  };
+  const LET = "ABCDEFGH";
+  const sameSet = (a, b) => a.length === b.length && a.every(x => b.includes(x));
+  const hasText = q => q.type === "parts" && q.parts.some(p => p.text);
+  const isAuto = q => q.type === "mc" || q.type === "multi" || (q.type === "parts" && !hasText(q));
+  const typeLabel = q => q.type === "mc" ? "Multiple choice" : q.type === "multi" ? "Select all" : q.type === "sa" ? "Short answer" : (q.svg || q.code) ? "Diagram / fill in" : "Fill in each part";
+  function autoState(q) {
+    if (q.type === "mc") { const d = q.id in state.mc; return { done: d, right: d && state.mc[q.id] === q.a }; }
+    if (q.type === "multi") { const s = state.multi[q.id]; const d = !!(s && s.checked); return { done: d, right: d && sameSet(s.sel, q.a) }; }
+    const s = state.parts[q.id]; const d = !!(s && s.checked);
+    return { done: d, right: d && q.parts.every((p, i) => String(s.vals[i]) === String(p.a)) };
+  }
+
+  document.getElementById("lede").textContent =
+    `${QS.length} questions on the four Quiz 4 papers (the Vision-Based Robotics unit) plus cross-paper links, in the formats the earlier quizzes used: multiple choice, select-all, fill-in parts, diagram completion and 1–2 sentence short answers. The mock quiz draws 10 core-idea questions and starts a 10-minute timer. Auto-graded items check themselves; for short answers, write your answer, reveal the reference and mark yourself. Short on time: open the cheat sheet, read the table at the top, then run one mock quiz.`;
+
+  function visible() {
+    if (mock) return mock.map(id => QS.find(q => q.id === id));
+    return QS.filter(q => filter === "all" || q.p === filter);
+  }
+
+  function renderFilters() {
+    const f = document.getElementById("filters"); f.replaceChildren();
+    const mk = (id, label, n) => el("button", { class: "chip", type: "button", "aria-pressed": String(!mock && filter === id),
+      onclick: () => { filter = id; mock = null; render(); } }, label, el("span", { class: "n", text: String(n) }));
+    f.append(mk("all", "All", QS.length));
+    PAPERS.forEach(p => f.append(mk(p.id, p.short, QS.filter(q => q.p === p.id).length)));
+    if (mock) f.append(el("button", { class: "chip", type: "button", "aria-pressed": "true", onclick: () => { mock = null; render(); } }, "Mock quiz ✕"));
+  }
+
+  function renderScore() {
+    const vs = visible();
+    const autos = vs.filter(isAuto), selfs = vs.filter(q => !isAuto(q));
+    const ad = autos.map(autoState), aDone = ad.filter(s => s.done).length, aRight = ad.filter(s => s.right).length;
+    const sDone = selfs.filter(q => state.sa[q.id] === "got" || state.sa[q.id] === "miss"), sGot = sDone.filter(q => state.sa[q.id] === "got");
+    document.getElementById("score").replaceChildren(
+      el("span", {}, "Auto ", el("b", { text: `${aRight}/${aDone}` }), ` · ${autos.length} total`),
+      el("span", {}, "Self-marked ", el("b", { text: `${sGot.length}/${sDone.length}` }), ` · ${selfs.length} total`));
+  }
+
+  function renderSheets() {
+    const box = document.getElementById("sheets"); box.hidden = !sheetOpen; box.replaceChildren();
+    document.getElementById("btnSheet").textContent = sheetOpen ? "Hide cheat sheet" : "Show cheat sheet";
+    if (!sheetOpen) return;
+    // With every paper shown, the cross-paper sheet (the at-a-glance table) comes first.
+    const ps = filter === "all" || mock ? PAPERS.filter(p => p.id === "cross").concat(PAPERS.filter(p => p.id !== "cross")) : [byId[filter]];
+    const tableOf = t => el("div", { class: "tbl" }, el("table", {},
+      el("thead", {}, el("tr", {}, t.head.map(h => el("th", { scope: "col", text: h })))),
+      el("tbody", {}, t.rows.map(r => el("tr", {}, r.map((c, i) => el(i ? "td" : "th", i ? { text: c } : { scope: "row", text: c })))))));
+    ps.forEach(p => box.append(el("section", { class: "sheet" },
+      el("h2", { text: p.name }), el("div", { class: "meta", text: p.meta }),
+      el("p", { class: "gist", text: p.gist }), p.table ? tableOf(p.table) : null,
+      el("ul", {}, p.facts.map(t => el("li", { text: t }))))));
+  }
+
+  function answerBlock(q, model) {
+    return el("div", { class: "ans" },
+      model ? el("div", { class: "model", text: model }) : null,
+      q.why ? el("div", { class: "why", text: q.why }) : null,
+      q.ref ? el("div", { class: "ref", text: q.ref }) : null);
+  }
+  function selfMark(q) {
+    const mark = v => () => { state.sa[q.id] = v; save(); rerenderCard(q); renderScore(); };
+    return el("div", { class: "self" }, "How did you do?",
+      el("button", { class: "btn", type: "button", "aria-pressed": String(state.sa[q.id] === "got"), onclick: mark("got") }, "Got it"),
+      el("button", { class: "btn", type: "button", "aria-pressed": String(state.sa[q.id] === "miss"), onclick: mark("miss") }, "Missed it"));
+  }
+  function figure(q) {
+    if (q.svg) { const d = el("div", { class: "fig" }); d.innerHTML = DG[q.svg](); return d; }
+    if (q.code) return el("pre", { class: "code" }, q.code.map(([cls, t]) => cls ? el("span", { class: cls, text: t }) : document.createTextNode(t)));
+    return null;
+  }
+
+  function cardMC(q, c) {
+    const picked = state.mc[q.id], done = picked !== undefined;
+    c.append(el("div", { class: "opts" }, q.opts.map((o, i) => {
+      const cls = "opt" + (done && i === q.a ? " right" : "") + (done && i === picked && picked !== q.a ? " wrong" : "");
+      const b = el("button", { class: cls, type: "button", onclick: () => { state.mc[q.id] = i; save(); rerenderCard(q); renderScore(); } },
+        el("span", { class: "k", text: LET[i] }), el("span", { text: o }));
+      if (done) b.disabled = true;
+      return b;
+    })));
+    if (done) {
+      c.append(el("div", { class: "verdict " + (picked === q.a ? "good" : "bad"), text: picked === q.a ? "Correct" : `Not quite: the answer is ${LET[q.a]}` }));
+      c.append(answerBlock(q));
+    }
+  }
+
+  function cardMulti(q, c) {
+    const s = state.multi[q.id] || { sel: [], checked: false };
+    c.append(el("p", { class: "hint", text: "Select every statement that is true, then check." }));
+    c.append(el("div", { class: "opts" }, q.opts.map((o, i) => {
+      const on = s.sel.includes(i), good = q.a.includes(i);
+      let cls = "opt";
+      if (!s.checked) cls += on ? " sel" : "";
+      else cls += on && good ? " right" : on && !good ? " wrong" : !on && good ? " missed" : "";
+      const b = el("button", { class: cls, type: "button", "aria-pressed": String(on), onclick: () => {
+        const cur = state.multi[q.id] || { sel: [], checked: false };
+        cur.sel = cur.sel.includes(i) ? cur.sel.filter(x => x !== i) : cur.sel.concat(i);
+        state.multi[q.id] = cur; save(); rerenderCard(q);
+      } }, el("span", { class: "k", text: on ? "☑" : "☐" }), el("span", { text: o }));
+      if (s.checked) b.disabled = true;
+      return b;
+    })));
+    if (!s.checked) {
+      c.append(el("div", { class: "row" }, el("button", { class: "btn primary", type: "button", onclick: () => {
+        const cur = state.multi[q.id] || { sel: [], checked: false }; cur.checked = true; state.multi[q.id] = cur; save(); rerenderCard(q); renderScore();
+      } }, "Check")));
+    } else {
+      const right = sameSet(s.sel, q.a);
+      c.append(el("div", { class: "verdict " + (right ? "good" : "bad"), text: right ? "Correct" : `Not quite: the answer is ${q.a.map(i => LET[i]).join(", ")} (dashed = true but not selected)` }));
+      c.append(answerBlock(q));
+    }
+  }
+
+  function cardParts(q, c) {
+    const s = state.parts[q.id] || { vals: {}, checked: false };
+    const fig = figure(q); if (fig) c.append(fig);
+    const rows = q.parts.map((p, i) => {
+      const val = s.vals[i];
+      let ctrl;
+      if (p.choices) {
+        ctrl = el("select", { id: `pt-${q.id}-${i}`, "aria-label": p.label },
+          el("option", { value: "", text: "Choose…" }),
+          p.choices.map((ch, j) => { const o = el("option", { value: String(j), text: ch }); if (String(val) === String(j)) o.selected = true; return o; }));
+        if (s.checked) { ctrl.disabled = true; ctrl.className = String(val) === String(p.a) ? "ok" : "no"; }
+      } else {
+        ctrl = el("input", { id: `pt-${q.id}-${i}`, type: "text", placeholder: "Your answer…", "aria-label": p.label, autocomplete: "off" });
+        ctrl.value = val || "";
+        if (s.checked) ctrl.readOnly = true;
+      }
+      ctrl.addEventListener(p.choices ? "change" : "input", () => {
+        const cur = state.parts[q.id] || { vals: {}, checked: false }; cur.vals[i] = ctrl.value; state.parts[q.id] = cur; save();
+      });
+      const m = p.label.match(/^([①②③④⑤⑥]|\([a-z]\))\s*(.*)$/);
+      const lab = m ? el("span", { class: "pl" }, el("span", { class: "num", text: m[1] }), m[2]) : el("span", { class: "pl", text: p.label });
+      const row = el("div", { class: "part" }, el("label", { for: `pt-${q.id}-${i}` }, lab), ctrl);
+      if (s.checked) {
+        if (p.choices) {
+          const ok = String(val) === String(p.a);
+          row.append(el("div", { class: "res " + (ok ? "good" : "bad") }, el("b", { text: ok ? "✓ " : "✗ " }), ok ? "" : "Answer: ", ok ? "" : p.choices[p.a]));
+        } else {
+          row.append(el("div", { class: "res" }, el("b", { text: "Reference: " }), p.text));
+        }
+      }
+      return row;
+    });
+    c.append(el("div", { class: "parts" }, rows));
+    if (!s.checked) {
+      c.append(el("div", { class: "row" }, el("button", { class: "btn primary", type: "button", onclick: () => {
+        const cur = state.parts[q.id] || { vals: {}, checked: false };
+        q.parts.forEach((p, i) => { const e = document.getElementById(`pt-${q.id}-${i}`); if (e) cur.vals[i] = e.value; });
+        cur.checked = true; state.parts[q.id] = cur;
+        if (hasText(q) && !(q.id in state.sa)) state.sa[q.id] = null;
+        save(); rerenderCard(q); renderScore();
+      } }, hasText(q) ? "Check and show answers" : "Check")));
+    } else {
+      if (!hasText(q)) {
+        const right = autoState(q).right;
+        c.append(el("div", { class: "verdict " + (right ? "good" : "bad"), text: right ? "All parts correct" : "Some parts are wrong: see the answers above" }));
+      }
+      c.append(answerBlock(q));
+      if (hasText(q)) c.append(selfMark(q));
+    }
+  }
+
+  function cardSA(q, c) {
+    const ta = el("textarea", { id: "ta-" + q.id, placeholder: "Your 1–2 sentence answer…", "aria-label": "Your answer" });
+    ta.value = state.draft[q.id] || "";
+    ta.addEventListener("input", () => { state.draft[q.id] = ta.value; save(); });
+    c.append(ta);
+    if (!(q.id in state.sa)) {
+      c.append(el("div", { class: "row" }, el("button", { class: "btn primary", type: "button", onclick: () => { state.sa[q.id] = null; save(); rerenderCard(q); } }, "Show reference answer")));
+    } else {
+      c.append(answerBlock(q, q.a));
+      c.append(selfMark(q));
+    }
+  }
+
+  function card(q, idx) {
+    const p = byId[q.p];
+    const c = el("article", { class: "card", id: q.id },
+      el("div", { class: "tags" }, el("span", { text: String(idx + 1).padStart(2, "0") }),
+        el("span", { class: "tag", text: p.short }), el("span", { class: "tag type", text: typeLabel(q) }), q.core ? el("span", { class: "tag", text: "Core idea" }) : null),
+      el("p", { class: "q", text: q.q }));
+    if (q.type === "mc") cardMC(q, c);
+    else if (q.type === "multi") cardMulti(q, c);
+    else if (q.type === "parts") cardParts(q, c);
+    else cardSA(q, c);
+    return c;
+  }
+
+  function rerenderCard(q) {
+    const old = document.getElementById(q.id);
+    const idx = visible().findIndex(x => x.id === q.id);
+    if (old) old.replaceWith(card(q, idx));
+  }
+
+  function tick() {
+    const t = document.getElementById("timer");
+    if (!mock) { t.hidden = true; if (timerId) { clearInterval(timerId); timerId = null; } return; }
+    const left = Math.max(0, Math.round((timerEnd - Date.now()) / 1000));
+    t.hidden = false;
+    t.textContent = left > 0 ? `Time left ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}` : "Time is up";
+    t.className = "timer" + (left === 0 ? " over" : left <= 60 ? " low" : "");
+    if (left === 0 && timerId) { clearInterval(timerId); timerId = null; }
+  }
+
+  function render() {
+    renderFilters(); renderScore(); renderSheets(); tick();
+    const list = document.getElementById("list"); list.replaceChildren();
+    const vs = visible();
+    if (!vs.length) list.append(el("p", { class: "empty", text: "No questions here." }));
+    vs.forEach((q, i) => list.append(card(q, i)));
+  }
+
+  function clearQ(id) { delete state.mc[id]; delete state.multi[id]; delete state.parts[id]; delete state.sa[id]; delete state.draft[id]; }
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+  document.getElementById("btnSheet").addEventListener("click", () => { sheetOpen = !sheetOpen; renderSheets(); });
+  document.getElementById("btnMock").addEventListener("click", () => {
+    // Quiz-shaped: per paper one auto-graded and one written core-idea item, then two cross-paper items. 10 questions, 10 minutes.
+    const ids = [];
+    ORDER.forEach(k => {
+      const qs = QS.filter(q => q.p === k && q.core);
+      ids.push(pick(qs.filter(isAuto)).id, pick(qs.filter(q => !isAuto(q))).id);
+    });
+    mock = ids; ids.forEach(clearQ);
+    timerEnd = Date.now() + 10 * 60 * 1000;
+    if (timerId) clearInterval(timerId);
+    timerId = setInterval(tick, 1000);
+    save(); render(); window.scrollTo({ top: 0 });
+  });
+  document.getElementById("btnReset").addEventListener("click", () => { visible().forEach(q => clearQ(q.id)); save(); render(); });
+  document.getElementById("foot").textContent = FOOT;
+  render();
+})();
+</script>
+</body>
+</html>
