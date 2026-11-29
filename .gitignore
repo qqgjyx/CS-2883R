@@ -241,3 +241,6 @@ __marimo__/
 2026-10-14_meanflow/main.toc
 2026-10-14_meanflow/main.vrb
 2026-10-14_meanflow/*.synctex.gz
+
+# Local checkout of the private PRE repo at the LAPA deck (tag lapa-final); not part of this repo
+2026-11-18_lapa/

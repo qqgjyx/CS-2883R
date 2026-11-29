@@ -10,6 +10,7 @@ office hours Wed 5:45-6:45pm, SEC 1.412
 | Canvas | <https://canvas.harvard.edu/courses/176874> |
 | Syllabus | [`doc/syllabus.md`](doc/syllabus.md) |
 | Quiz 3 drill | [`doc/quiz3_practice.html`](doc/quiz3_practice.html), shared by a classmate; open in a browser |
+| Quiz 4 drill | [`doc/quiz4_practice.html`](doc/quiz4_practice.html), same format, for the Vision-Based Robotics unit (DreamZero, EyeRobot 2.0, PointWorld, RAX); quiz at the end of class on 18 Nov; open in a browser |
 | Roles + upload rules | [`doc/guidelines.md`](doc/guidelines.md) |
 | Sign-up / role sheet | _TODO: paste the Google Sheets link_ |
 | Shared upload folder | <https://drive.google.com/drive/folders/1i9ubGc51_2Kosz_I2ZViswT9NLtF8H1O> |
@@ -25,10 +26,7 @@ read-only copy of the final Overleaf version, which Ciro maintains; it is not ed
 Proposal due October 30 at 11:59 p.m.; presentation December 2;
 final report due December 4 at 11:59 p.m. (2026, Eastern time).
 
-Project workspace: [`2026-12-04_PRO/`](2026-12-04_PRO/), a submodule of the private repo
-[qqgjyx/CS-2883R-pro](https://github.com/qqgjyx/CS-2883R-pro), which is the source of truth for
-the project's code. Clone with `--recurse-submodules`; after work there, run
-`git submodule update --remote 2026-12-04_PRO` and commit the bump.
+The project's code and paper live in private repositories outside this public course repo.
 
 ## My assignments
 
@@ -149,7 +147,6 @@ doc/                      course documents
 2026-11-18_PRE/         submodule: qqgjyx/overleaf_CS-2883R-pre (private), synced with Overleaf
   main.tex, refs.bib     the slides (Beamer, moloch); build with latexmk -pdf
   figs/                  the authors' figures from the arXiv source, named by figure number
-2026-12-04_PRO/         submodule: qqgjyx/CS-2883R-pro (private), the project workspace
 ```
 
 The deck is **one HTML file** published as an Artifact and updated in place at the same URL.
