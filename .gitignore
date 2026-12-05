@@ -258,3 +258,11 @@ __marimo__/
 2026-12-02_PRE/*.fls
 2026-12-02_PRE/*.fdb_latexmk
 2026-12-02_PRE/*.synctex.gz
+2026-12-04_REPORT/*.aux
+2026-12-04_REPORT/*.log
+2026-12-04_REPORT/*.out
+2026-12-04_REPORT/*.bbl
+2026-12-04_REPORT/*.blg
+2026-12-04_REPORT/*.fls
+2026-12-04_REPORT/*.fdb_latexmk
+2026-12-04_REPORT/*.synctex.gz

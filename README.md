@@ -147,9 +147,13 @@ doc/                      course documents
 2026-11-18_PRE/         submodule: qqgjyx/overleaf_CS-2883R-pre (private), synced with Overleaf
   main.tex, refs.bib     the slides (Beamer, moloch); build with latexmk -pdf
   figs/                  the authors' figures from the arXiv source, named by figure number
-2026-12-02_PRE/         final project talk (5 min, 2 Dec), Beamer moloch; build with latexmk -pdf
+2026-12-02_PRE/         JointQT talk draft (Beamer moloch); not presented, the team used the deck below
   main.tex, main.pdf     the slides; main_upload.pdf has no overlays and no backups
   figs/, refs.bib, math_commands.tex   copied from the project paper
+2026-12-04_REPORT/      final report and the deck presented on 2 Dec, copied from Ciro's Overleaf and Google Slides
+  main.tex, refs.bib, fig/   the report source (ACM); build with latexmk -pdf
+  main.pdf               the submitted report
+  slides.pdf             the presented deck, exported from Google Slides
 ```
 
 The deck is **one HTML file** published as an Artifact and updated in place at the same URL.
