@@ -266,3 +266,7 @@ __marimo__/
 2026-12-04_REPORT/*.fls
 2026-12-04_REPORT/*.fdb_latexmk
 2026-12-04_REPORT/*.synctex.gz
+
+# Paper PDFs stay out of git; see doc/readings.md for the arXiv links
+doc/[0-9][0-9]_*.pdf
+2026-09-16_rayzer/2505.00702v1.pdf

@@ -1,6 +1,6 @@
 # RayZer: fact sheet
 
-> Deliverable (single source of truth): <https://claude.ai/artifact/6LC7D89KEjrcYCsbNXsjZ8>
+> Deliverable: [`interrogator.html`](interrogator.html) in this folder. The paper is [arXiv 2505.00702](https://arxiv.org/abs/2505.00702).
 > Protocol and answer keys: `interrogation/PROTOCOL.md`
 
 Working notes for CS 2883R, 2026-09-16. Every number below was re-extracted with

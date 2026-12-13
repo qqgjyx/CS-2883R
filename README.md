@@ -15,7 +15,8 @@ office hours Wed 5:45-6:45pm, SEC 1.412
 | Sign-up / role sheet | _TODO: paste the Google Sheets link_ |
 | Shared upload folder | <https://drive.google.com/drive/folders/1i9ubGc51_2Kosz_I2ZViswT9NLtF8H1O> |
 | Drive, parent folder | <https://drive.google.com/drive/folders/15xFenBiIb0AkdeYh3VyEMV3GCh0v5vQ9> |
-| **Deck (source of truth)** | <https://claude.ai/artifact/6LC7D89KEjrcYCsbNXsjZ8> |
+| RayZer interrogator deck | [`2026-09-16_rayzer/interrogator.html`](2026-09-16_rayzer/interrogator.html) |
+| Readings | [`doc/readings.md`](doc/readings.md), arXiv links |
 
 Grading: presentation 30% / participation 30% / quizzes 10% / final project 30%.
 
@@ -41,7 +42,7 @@ The project's code and paper live in private repositories outside this public co
 Qianqian asked us on 10 Nov to present
 [PointWorld](https://point-world.github.io) (Huang et al., CVPR 2026) instead of LAPA, and Vivian
 agreed. Same format: a shared 15-minute talk, then we lead the discussion and call on the roles.
-The paper is [`doc/13_PointWorld_2601.03782.pdf`](doc/13_PointWorld_2601.03782.pdf).
+The paper is [arXiv 2601.03782](https://arxiv.org/abs/2601.03782).
 
 Slides `main.tex`: 33 main slides plus 9 backups, built on the authors' own figures and tables,
 with every number checked against the paper. Vivian presents sections 1 to 3 (slides 1 to 23,
@@ -56,7 +57,7 @@ The folder is a submodule of the private Overleaf-synced repo
 source of truth: edit in Overleaf, or push there. Clone with `--recurse-submodules`; after edits
 run `git submodule update --remote 2026-11-18_PRE` and commit the bump. The finished LAPA deck
 is the tag `lapa-final` in that repo (paper:
-[`doc/12_LAPA_2410.11758.pdf`](doc/12_LAPA_2410.11758.pdf)).
+[arXiv 2410.11758](https://arxiv.org/abs/2410.11758)).
 
 - [x] Read PointWorld, numbers checked against the PDF
 - [x] Slides: the authors' own figures and tables, a timing budget per frame
@@ -128,7 +129,6 @@ doc/                      course documents
   syllabus.md             ported from the .docx (archived next to it)
   guidelines.md           role definitions, timing, upload rules
 2026-09-16_rayzer/        per-session prep, dated
-  2505.00702v1.pdf        the paper
   NOTES.md                fact sheet: method, every table, external facts
   interrogation/
     PROTOCOL.md           the probe battery + answer keys
